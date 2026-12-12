@@ -29,12 +29,16 @@ let tt;function toast(msg,undo){const t=$('#toast');t.innerHTML='<span>'+esc(msg
 /* ---------- cards ---------- */
 function photosOf(it){if(it.photos&&it.photos.length)return it.photos;if(it.id==='car-return'){const p=TRIPD.items.find(x=>x.id==='car-pickup');if(p&&p.photos)return p.photos}
  const f=FALLBACK[it.id];return f&&PH[f]?[PH[f]]:[]}
+const rowPhotos=r=>r.image_url?[{src:r.image_url,alt:r.title,credit:r.image_credit||'',creditUrl:r.image_credit_url||''}]:(PH[CATPHOTO[r.category||'other']]?[PH[CATPHOTO[r.category||'other']]]:[]);
 function cardsFor(d){const base=TRIPD.items.filter(i=>dayKey(i.start,i.tz||TZ)===d).sort((a,b)=>a.start.localeCompare(b.start))
   .map((it,i)=>({key:it.id,kind:it.plan?'plan':'booking',it,pos:(i+1)*10,title:it.title,time:fmtTime(it.start,it.tz||TZ),photos:photosOf(it)}));
  const hidden=new Set(ITEMS.filter(r=>r.base_item_id&&r.status==='removed').map(r=>r.base_item_id));
- const added=ITEMS.filter(r=>!r.base_item_id&&r.day===d&&r.status==='active').map(r=>({key:'u:'+r.id,kind:'added',row:r,pos:+r.position,title:r.title,time:r.time_label||'',photos:PH[CATPHOTO[r.category||'other']]?[PH[CATPHOTO[r.category||'other']]]:[]}));
+ const added=ITEMS.filter(r=>!r.base_item_id&&r.day===d&&r.status==='active').map(r=>({key:'u:'+r.id,kind:'added',row:r,pos:+r.position,title:r.title,time:r.time_label||'',photos:rowPhotos(r)}));
  return[...base.filter(c=>!hidden.has(c.key)),...added].sort((a,b)=>a.pos-b.pos||String(a.key).localeCompare(String(b.key)))}
 const active=()=>CARDS[idx]||{key:'day:'+day,title:'Free day · '+fmtDay(day).long,free:true};
+
+deck.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||im.dataset.fb)return;im.dataset.fb='1';const cd=im.closest('.card'),c=cd?CARDS[+cd.dataset.i]:null;
+ const f=c&&c.row?PH[CATPHOTO[c.row.category||'other']]:PH[CITYPHOTO(day)];if(f)im.src=f.src},true);
 
 /* ---------- tabs ---------- */
 function renderTabs(){$('#tabs').innerHTML=DAYS.map(d=>{const f=fmtDay(d),n=cardsFor(d).length;
@@ -61,7 +65,7 @@ function cardHTML(c,i,n){const ph=c.photos.length?c.photos:[PH[CITYPHOTO(day)]].
  +'<div class="scrim t"></div><div class="scrim b"></div>'
  +'<div class="ov top">'+(c.time?'<span class="tb">'+esc(c.time)+'</span>':'')+'<span class="tp '+c.kind+'">'+KIND[c.kind]+'</span><span class="sp"></span>'
  +(ph.length>1?'<span class="pd">'+ph.map((_,j)=>'<button type="button" class="'+(j?'':'on')+'" data-ph="'+j+'" aria-label="Photo '+(j+1)+'"></button>').join('')+'</span>':'')
- +'<button type="button" class="rm" data-rm aria-label="Remove this card (undo available)">✕</button></div>'
+ +(c.kind==='added'?'<button type="button" class="rm sw" data-sw aria-label="Change photo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button>':'')+'<button type="button" class="rm" data-rm aria-label="Remove this card (undo available)">✕</button></div>'
  +'<div class="ov bot"><h2>'+esc(c.title)+'</h2>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'<div class="chips">'+chips.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'<button type="button" class="chip det" data-det>Details ↑</button></div></div>'
  +detailsHTML(c,ph)+'</article>'}
 function freeHTML(){const ph=PH[CITYPHOTO(day)],f=fmtDay(day);
@@ -137,20 +141,63 @@ function askName(){return new Promise(res=>{let done=false;openSheet('<form><h3>
  (el,close)=>{el.querySelector('form').onsubmit=e=>{e.preventDefault();const n=new FormData(e.target).get('n').trim();if(!n)return;localStorage.setItem(NAME,n);done=true;res(n);close()};new MutationObserver((m,o)=>{if(!el.isConnected){o.disconnect();if(!done)res('')}}).observe(document.body,{childList:true})})})}
 async function needName(){return me()||await askName()}
 
+/* ---------- best-match photo picker ---------- */
+const pickerHTML=()=>'<div class="fld pk"><span>Photo <i class="pkst"></i></span><div class="pks" role="listbox" aria-label="Matching photos"></div></div>';
+function photoPicker(el,{getTitle,getCat,getDay,initial}){const strip=el.querySelector('.pks'),stat=el.querySelector('.pkst');
+ let list=[],sel=initial||null,picked=!!initial,state='idle',seq=0,timer=0,ctrl=null,q0='';
+ const gen=()=>PH[CATPHOTO[getCat()]]||PH.seoul;
+ const tile=(p,k)=>'<button type="button" class="pkt'+(sel&&sel.src===p.src?' on':'')+'" data-k="'+k+'" role="option" aria-selected="'+(!!sel&&sel.src===p.src)+'" title="'+esc(p.alt||'')+'"><img src="'+esc(p.thumb||p.src)+'" alt="'+esc(p.alt||'')+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>';
+ function draw(){let h='';
+  if(initial&&!list.some(p=>p.src===initial.src))h+=tile(initial,'cur');
+  if(state==='busy'&&!list.length)h+='<span class="pkt sk"></span>'.repeat(4);
+  h+=list.map((p,i)=>tile(p,i)).join('');
+  h+='<button type="button" class="pkt gen'+(!sel?' on':'')+'" data-k="-1" role="option" aria-selected="'+!sel+'"><img src="'+esc(gen().src)+'" alt=""><span>Generic</span></button>';
+  strip.innerHTML=h;
+  stat.textContent=state==='busy'?'Finding the best match…':state==='ok'?'Best match for “'+q0+'”':state==='none'?'No exact match · using a generic photo':state==='err'?'Offline · generic photo for now':'';}
+ strip.addEventListener('click',e=>{const b=e.target.closest('.pkt[data-k]');if(!b)return;const k=b.dataset.k;sel=k==='-1'?null:k==='cur'?initial:list[+k];picked=true;draw()});
+ strip.addEventListener('error',e=>{const im=e.target,b=im.closest&&im.closest('.pkt[data-k]');if(!b||b.classList.contains('gen'))return;const k=b.dataset.k;if(k==='cur')return;const p=list[+k];if(!p)return;
+  if(p.thumb&&p.thumb!==p.src&&!im.dataset.x){im.dataset.x='1';im.src=p.src;return}
+  list.splice(+k,1);if(sel===p){sel=picked?null:list[0]||null}draw()},true);
+ async function run(){const q=getTitle().trim();clearTimeout(timer);if(ctrl)ctrl.abort();
+  if(q.length<3||!window.TripiePhotos){list=[];state='idle';if(!picked)sel=initial||null;draw();return}
+  const my=++seq;ctrl=new AbortController();state='busy';draw();
+  try{const res=await TripiePhotos.find(q,TripiePhotos.cityTerms(CITY(getDay())),{signal:ctrl.signal,max:6});if(my!==seq)return;
+   list=res;q0=q;state=res.length?'ok':'none';if(!picked)sel=res[0]||null;draw()}
+  catch(e){if(my!==seq)return;list=[];state='err';if(!picked)sel=initial||null;draw()}}
+ return{search(now){if(!initial)picked=false;clearTimeout(timer);if(now||getTitle().trim().length<3)run();else timer=setTimeout(run,450)},
+  redraw:draw,getSel:()=>sel?{src:sel.src,alt:sel.alt,credit:sel.credit,creditUrl:sel.creditUrl}:null,
+  needsAuto:()=>!sel&&!picked&&state!=='none'&&getTitle().trim().length>=3,draw}}
+async function autoPhoto(row){try{const r=await TripiePhotos.find(row.title,TripiePhotos.cityTerms(CITY(row.day)),{max:1}),p=r[0];if(!p)return;
+ if(row._p)await row._p.catch(()=>{});if(row.image_url)return;
+ Object.assign(row,{image_url:p.src,image_credit:p.credit,image_credit_url:p.creditUrl});persist();refresh();
+ await sb('/tripie_v2_items?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:JSON.stringify({image_url:p.src,image_credit:p.credit,image_credit_url:p.creditUrl})})}catch(e){}}
+function photoSheet(row){const cur=row.image_url?{src:row.image_url,thumb:row.image_url,alt:row.title,credit:row.image_credit,creditUrl:row.image_credit_url}:null;
+ openSheet('<form id="phf"><h3>Change photo</h3><p class="ctx">📍 '+esc(CITY(row.day))+'</p><label class="fld"><span>Search</span><input name="q" maxlength="160" value="'+esc(row.title)+'" enterkeyhint="search"></label>'+pickerHTML()
+ +'<div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn pri">Save</button></div></form>',(el,close)=>{
+ const f=el.querySelector('form'),pk=photoPicker(el,{getTitle:()=>f.q.value,getCat:()=>row.category||'other',getDay:()=>row.day,initial:cur});pk.draw();pk.search(true);
+ f.q.addEventListener('input',()=>pk.search(false));
+ f.onsubmit=async e=>{e.preventDefault();const p=pk.getSel(),o={image_url:p?p.src:null,image_credit:p?p.credit:null,image_credit_url:p?p.creditUrl:null};close();
+  Object.assign(row,o);persist();refresh();try{if(row._p)await row._p;await sb('/tripie_v2_items?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:JSON.stringify(o)})}catch(_){toast('Couldn’t sync photo — will retry when online')}}})}
+
 /* ---------- add / remove / undo ---------- */
 function posFor(i){const a=CARDS[i-1],b=CARDS[i];return a&&b?(a.pos+b.pos)/2:a?a.pos+10:b?b.pos-10:10}
 function insertSheet(i){const a=CARDS[i-1],b=CARDS[i],f=fmtDay(day),pos=posFor(i);
  const ctx=a&&b?'Between “'+a.title+'” and “'+b.title+'”':a?'After “'+a.title+'”':b?'Before “'+b.title+'”':'Free day';
  openSheet('<form id="insf"><h3>Add an activity · '+f.long+'</h3><p class="ctx">📍 '+esc(ctx)+'</p>'
- +'<label class="fld"><span>What</span><input name="title" maxlength="160" required placeholder="e.g. Hotteok at BIFF Square"></label>'
- +'<div class="fld"><span>Vibe · picks the photo</span><div class="pills">'+Object.entries(CATS).map(([k,[e,l]])=>'<label class="pill"><input type="radio" name="cat" value="'+k+'"'+(k==='sightseeing'?' checked':'')+'><span>'+e+' '+l+'</span></label>').join('')+'</div></div>'
+ +'<label class="fld"><span>What</span><input name="title" maxlength="160" required placeholder="e.g. Hotteok at BIFF Square" enterkeyhint="next"></label>'
+ +pickerHTML()
+ +'<div class="fld"><span>Vibe</span><div class="pills">'+Object.entries(CATS).map(([k,[e,l]])=>'<label class="pill"><input type="radio" name="cat" value="'+k+'"'+(k==='sightseeing'?' checked':'')+'><span>'+e+' '+l+'</span></label>').join('')+'</div></div>'
  +'<div class="two"><label class="fld"><span>Time (optional)</span><input name="time" type="time"></label><label class="fld"><span>Your name</span><input name="author" maxlength="40" required autocomplete="given-name" value="'+esc(me())+'"></label></div>'
  +'<label class="fld"><span>Note (optional)</span><input name="notes" maxlength="500" placeholder="Why, cost, booking tip…"></label>'
  +'<div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn pri">＋ Add</button></div></form>',(el,close)=>{
+ const form=el.querySelector('form'),pk=photoPicker(el,{getTitle:()=>form.elements.title.value,getCat:()=>form.querySelector('input[name=cat]:checked').value,getDay:()=>day});pk.draw();
+ form.elements.title.addEventListener('input',()=>pk.search(false));form.addEventListener('change',e=>{if(e.target.name==='cat')pk.redraw()});
  el.querySelector('form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),title=String(fd.get('title')).trim(),author=String(fd.get('author')).trim();if(!title||!author)return;localStorage.setItem(NAME,author);
   const t=String(fd.get('time')||'');const row={id:'tmp-'+Date.now(),trip_id:TRIP,day,position:pos,title,time_label:t?t+' KST':null,notes:String(fd.get('notes')||'').trim()||null,category:fd.get('cat')||'other',author,status:'active',base_item_id:null,created_at:new Date().toISOString()};
+  const ph=pk.getSel();if(ph)Object.assign(row,{image_url:ph.src,image_credit:ph.credit||null,image_credit_url:ph.creditUrl||null});const auto=!ph&&pk.needsAuto();
   ITEMS.push(row);close();refresh('u:'+row.id);toast('Added “'+title+'”',()=>setItem(row,'removed'));
-  row._p=sb('/tripie_v2_items',{method:'POST',body:JSON.stringify((({id,created_at,_p,...o})=>o)(row))}).then(r=>{const old='u:'+row.id;Object.assign(row,r[0]);persist();const keep=active().key===old?'u:'+row.id:active().key;refresh(keep)}).catch(()=>{ITEMS=ITEMS.filter(x=>x!==row);refresh();toast('Couldn’t add — check connection')})}})}
+  row._p=sb('/tripie_v2_items',{method:'POST',body:JSON.stringify((({id,created_at,_p,...o})=>o)(row))}).then(r=>{const old='u:'+row.id;Object.assign(row,r[0]);persist();const keep=active().key===old?'u:'+row.id:active().key;refresh(keep)}).catch(()=>{ITEMS=ITEMS.filter(x=>x!==row);refresh();toast('Couldn’t add — check connection')});
+  if(auto)autoPhoto(row)}})}
 async function setItem(row,status){row.status=status;persist();refresh(status==='active'?(row.base_item_id||'u:'+row.id):null);
  try{if(row._p)await row._p;await sb('/tripie_v2_items?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:JSON.stringify({status})})}catch(e){toast('Couldn’t sync — will retry when online')}}
 function removeCard(c){if(c.kind==='added'){setItem(c.row,'removed');toast('Removed “'+c.title+'”',()=>setItem(c.row,'active'));return}
@@ -190,6 +237,7 @@ deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  if(i!==idx&&!card.classList.contains('open')){go(i);return}
  if(t.closest('[data-copy]')){const b=t.closest('[data-copy]');navigator.clipboard?.writeText(b.dataset.copy).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1400)}).catch(()=>{});return}
  if(t.closest('a'))return;
+ if(t.closest('[data-sw]')){const c=CARDS[i];if(c&&c.row)photoSheet(c.row);return}
  if(t.closest('[data-rm]')){const c=CARDS[i];if(c)removeCard(c);return}
  if(t.closest('[data-det]')){card.classList.add('open');return}
  if(t.closest('[data-undet]')){card.classList.remove('open');return}

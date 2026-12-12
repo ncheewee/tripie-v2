@@ -109,3 +109,14 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:none}input[ty
 .mlist{display:grid;gap:6px;margin:6px 0 14px}.mh2{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .mrow{display:flex;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);border-radius:14px;padding:11px 12px;cursor:pointer;text-align:left;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* photo picker */
+.pk>span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.pkst{font-style:normal;font-weight:700;font-size:11.5px;color:var(--mut);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pks{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 6px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pks::-webkit-scrollbar{display:none}
+.pkt{flex:0 0 auto;position:relative;width:86px;height:108px;border-radius:16px;overflow:hidden;border:2px solid transparent;padding:0;background:rgba(255,255,255,.06);cursor:pointer;scroll-snap-align:start;transition:border-color .15s,transform .15s;display:block;color:#fff}
+.pkt img{width:100%;height:100%;object-fit:cover;display:block}.pkt:active{transform:scale(.97)}
+.pkt.on{border-color:var(--acc)}.pkt.on::after{content:'✓';position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:var(--acc);font-size:12px;line-height:20px;font-weight:800;text-align:center}
+.pkt.gen img{opacity:.55;filter:saturate(.6)}.pkt.gen span{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 6px;font-size:11px;font-weight:800;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.pkt.sk{pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.05) 70%) 0 0/200% 100%;animation:shim 1.1s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.rm.sw{display:inline-flex;align-items:center;justify-content:center;color:#fff}
