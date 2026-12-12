@@ -1,0 +1,476 @@
+{
+ "trips": [
+  {
+   "id": "korea-dec-2026",
+   "title": "Korea, Dec 2026",
+   "destination": "Busan · Seoul, South Korea",
+   "timezone": "Asia/Seoul",
+   "start": "2026-12-13",
+   "end": "2026-12-27",
+   "emoji": "🇰🇷",
+   "items": [
+    {
+     "id": "sq616",
+     "type": "flight",
+     "title": "SQ 616 · Singapore → Busan",
+     "subtitle": "SIN T2 23:25 → PUS Gimhae 06:45 (+1) · Boeing 737 MAX 8 · 4 pax · Revised from 23:30",
+     "start": "2026-12-13T23:25:00+08:00",
+     "tz": "Asia/Singapore",
+     "address": "Singapore Changi Airport Terminal 2",
+     "provider": "Singapore Airlines",
+     "card": [
+      [
+       "Departs",
+       "Sun 13 Dec · 23:25 SGT"
+      ],
+      [
+       "From",
+       "Singapore Changi (SIN) · Terminal 2"
+      ],
+      [
+       "Arrives",
+       "Mon 14 Dec · 06:45 KST"
+      ],
+      [
+       "To",
+       "Busan Gimhae (PUS)"
+      ],
+      [
+       "Passengers",
+       "4"
+      ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/sq616.webp",
+       "alt": "Singapore Airlines Boeing 737 MAX 8 in flight",
+       "credit": "S5A-0043 · CC BY 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:(SGP-Singapore)_Singapore_Airlines_Boeing_737_MAX_8_9V-MBV_@_WSSS_2026-09-03.jpg"
+      }
+     ]
+    },
+    {
+     "id": "sq616-arr",
+     "type": "flight",
+     "title": "Arrive Busan Gimhae (SQ 616)",
+     "subtitle": "Gimhae International Airport",
+     "start": "2026-12-14T06:45:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "Gimhae International Airport, Busan",
+     "provider": "Singapore Airlines",
+     "card": [
+      [
+       "Arrives",
+       "Mon 14 Dec · 06:45 KST"
+      ],
+      [
+       "Airport",
+       "Gimhae International, Busan"
+      ]
+     ]
+    },
+    {
+     "id": "abnb-busan-in",
+     "type": "hotel-checkin",
+     "title": "Check in · Ocean-view pool villa, Gwangalli (Airbnb)",
+     "subtitle": "Host: The Vibe Gwangan · after 15:00 · self check-in keypad",
+     "start": "2026-12-14T15:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "Suyeong-gu, Busan, South Korea",
+     "provider": "Airbnb",
+     "card": [
+      [
+       "Check-in",
+       "Mon 14 Dec · after 15:00 (self check-in keypad)"
+      ],
+      [
+       "Check-out",
+       "Fri 18 Dec · by 11:00"
+      ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/busan-villa-1.webp",
+       "alt": "Bright open living area with sea view, Gwangalli villa",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/busan-villa-2.webp",
+       "alt": "Lounge and kitchen, Gwangalli villa",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/busan-villa-3.webp",
+       "alt": "Dining area at sunset with Gwangan Bridge view",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      }
+     ],
+     "links": [
+      {
+       "label": "Airbnb listing",
+       "url": "https://www.airbnb.com.sg/rooms/1257773548212689270"
+      }
+     ]
+    },
+    {
+     "id": "abnb-busan-out",
+     "type": "hotel-checkout",
+     "title": "Check out · Gwangalli villa",
+     "subtitle": "By 11:00",
+     "start": "2026-12-18T11:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "Suyeong-gu, Busan, South Korea",
+     "provider": "Airbnb",
+     "card": [
+      [
+       "Check-out",
+       "Fri 18 Dec · by 11:00"
+      ]
+     ]
+    },
+    {
+     "id": "abnb-mangwon-in",
+     "type": "hotel-checkin",
+     "title": "Check in · Mangwon suite, Mapo (Airbnb)",
+     "subtitle": "Host: Tobey · after 16:00 · near Hongdae / Mangwon Market",
+     "start": "2026-12-18T16:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "35-1 Mangwon-ro 3-gil, Mapo-gu, Seoul, South Korea",
+     "provider": "Airbnb",
+     "card": [
+      [
+       "Check-in",
+       "Fri 18 Dec · after 16:00"
+      ],
+      [
+       "Check-out",
+       "Mon 21 Dec · by 11:00"
+      ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/mangwon-suite-1.webp",
+       "alt": "Living room, Mangwon suite",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/mangwon-suite-2.webp",
+       "alt": "Sofa lounge, Mangwon suite",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/mangwon-suite-3.webp",
+       "alt": "Dining and kitchen, Mangwon suite",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      }
+     ],
+     "links": [
+      {
+       "label": "Airbnb listing",
+       "url": "https://www.airbnb.com.sg/rooms/1391897117552345003"
+      }
+     ]
+    },
+    {
+     "id": "car-pickup",
+     "type": "event",
+     "title": "Pick up car · Hyundai Santa Fe (Mobilicar)",
+     "subtitle": "Klook car rental · store hours 09:00–19:00 · bring licence/IDP, ID, card, voucher",
+     "start": "2026-12-20T18:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "114ho, 38 Seosomun-ro, Jung District, Seoul",
+     "provider": "Klook",
+     "card": [
+      [
+       "Pick-up",
+       "Sun 20 Dec · 18:00"
+      ],
+      [
+       "Drop-off",
+       "Thu 24 Dec · 18:00"
+      ],
+      [
+       "Store hours",
+       "09:00–19:00"
+      ],
+      [
+       "Car",
+       "Hyundai Santa Fe or similar (SUV)"
+      ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/santafe-1.webp",
+       "alt": "Hyundai Santa Fe, current generation, front three-quarter view",
+       "credit": "Alexander Migl · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:2024_Hyundai_Santa_Fe_(MX5)_IMG_5295.jpg"
+      },
+      {
+       "src": "images/korea-dec-2026/santafe-2.webp",
+       "alt": "Hyundai Santa Fe, current generation, front view",
+       "credit": "Damian B Oh · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Hyundai_Santa_Fe_Hybrid_MX5_Terracotta_Orange_(1).jpg"
+      },
+      {
+       "src": "images/korea-dec-2026/santafe-3.webp",
+       "alt": "Hyundai Santa Fe interior, dashboard and front seats",
+       "credit": "Damian B Oh · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Hyundai_Santa_Fe_Hybrid_Prestige%2B_MX5_Black_One-tone_(3).jpg"
+      }
+     ],
+     "note": "Booked as Hyundai Santa Fe or similar (SUV). Photos show the current-generation Santa Fe for reference; the exact car may differ."
+    },
+    {
+     "id": "abnb-mangwon-out",
+     "type": "hotel-checkout",
+     "title": "Check out · Mangwon suite",
+     "subtitle": "By 11:00",
+     "start": "2026-12-21T11:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "35-1 Mangwon-ro 3-gil, Mapo-gu, Seoul, South Korea",
+     "provider": "Airbnb",
+     "card": [
+      [
+       "Check-out",
+       "Mon 21 Dec · by 11:00"
+      ]
+     ]
+    },
+    {
+     "id": "drive-high1",
+     "type": "event",
+     "plan": true,
+     "icon": "🚗",
+     "title": "Drive Seoul → High1 Resort",
+     "subtitle": "Roughly 2.5–3 h by car · aim to arrive for 15:00 check-in (luggage storage open from 09:00)",
+     "start": "2026-12-21T11:30:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "#265 High1 Gil, Sabuk-eup, Jeongseon-gun, Gangwon-do, South Korea",
+     "provider": "Mobilicar"
+    },
+    {
+     "id": "high1-in",
+     "type": "hotel-checkin",
+     "title": "Check in · High1 Resort, Mountain Condo (2 rooms)",
+     "subtitle": "Mountain Deluxe ×2 · 1BR + ondol, 2 bath · from 15:00 · Valley Condo Check-in Center",
+     "start": "2026-12-21T15:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "#265 High1 Gil, Sabuk-eup, Jeongseon-gun, Gangwon-do, South Korea",
+     "provider": "Koreal Trip",
+     "note": "Bring the Koreal Trip voucher (reservation numbers in the private details) and passports for everyone — each passport is scanned. Go to the Valley Condo Check-in Center (international guest lounge, open 09:00–17:00, English/Chinese help; Mountain Condo guests use this one). Luggage storage if you arrive early. From 15:00 use the self-service kiosk to get your room number and door PIN, no queue at reception. After 17:00 use the main Hill Condo Check-in Center. Ski passes: pre-bought passes are issued by High1 at check-in (Koreal Trip sends no separate ski-pass voucher). Booked: 3-day gear rental + lift pass ×4 and 2-day gear rental + lift pass ×4, valid on any consecutive days between check-in and check-out.",
+     "card": [
+      [
+       "Check-in",
+       "Mon 21 Dec · from 15:00"
+      ],
+      [
+       "Where",
+       "Valley Condo Check-in Center (international lounge, 09:00–17:00)"
+      ],
+      [
+       "After 17:00",
+       "Hill Condo Check-in Center (main)"
+      ],
+      [
+       "Bring",
+       "Koreal Trip voucher + passports (scanned at kiosk)"
+      ],
+      [
+       "Ski passes",
+       "Collected at check-in · 3-day ×4 and 2-day ×4 (gear + lift)"
+      ],
+      [
+       "Check-out",
+       "Thu 24 Dec · by 11:00"
+      ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/high1-1.webp",
+       "alt": "High1 Top station on the mountain ridge above the resort (autumn photo)",
+       "credit": "Jérôme Decq · CC BY 2.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:From_the_top_of_the_hike.jpg"
+      },
+      {
+       "src": "images/korea-dec-2026/high1-2.webp",
+       "alt": "Skier on a High1 slope with mountains behind",
+       "credit": "윤돌콩 · CC BY 2.0 kr",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Kim_Sang-kyum,_February_25,_2023,_High1_Resort,_Jeongseon_6.jpg"
+      }
+     ],
+     "links": [
+      {
+       "label": "High1 ski info",
+       "url": "https://www.high1.com/ski_eng/index.do"
+      }
+     ]
+    },
+    {
+     "id": "high1-out",
+     "type": "hotel-checkout",
+     "title": "Check out · High1 Resort",
+     "subtitle": "By 11:00",
+     "start": "2026-12-24T11:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "#265 High1 Gil, Sabuk-eup, Jeongseon-gun, Gangwon-do, South Korea",
+     "provider": "Koreal Trip",
+     "card": [
+      [
+       "Check-out",
+       "Thu 24 Dec · by 11:00"
+      ]
+     ]
+    },
+    {
+     "id": "drive-seoul",
+     "type": "event",
+     "plan": true,
+     "icon": "🚗",
+     "title": "Drive High1 → Seoul, return car",
+     "subtitle": "Mobilicar drop-off by 18:00 · allow ~3 h plus fuel",
+     "start": "2026-12-24T12:30:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "114ho, 38 Seosomun-ro, Jung District, Seoul",
+     "provider": "Mobilicar"
+    },
+    {
+     "id": "car-return",
+     "type": "event",
+     "title": "Return car · Mobilicar",
+     "subtitle": "Drop-off 18:00",
+     "start": "2026-12-24T18:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "114ho, 38 Seosomun-ro, Jung District, Seoul",
+     "provider": "Klook",
+     "card": [
+      [
+       "Drop-off",
+       "Thu 24 Dec · 18:00"
+      ]
+     ]
+    },
+    {
+     "id": "abnb-jongno-in",
+     "type": "hotel-checkin",
+     "title": "Check in · 2BR residence near Gyeongbokgung (Airbnb)",
+     "subtitle": "Host: 다이애나 반 · after 16:00",
+     "start": "2026-12-24T16:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "33-14 Gyeonghuigung 1-gil, Jongno-gu, Seoul, South Korea",
+     "provider": "Airbnb",
+     "card": [
+      [
+       "Check-in",
+       "Thu 24 Dec · after 16:00"
+      ],
+      [
+       "Check-out",
+       "Sun 27 Dec · by 11:00"
+      ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/jongno-2br-1.webp",
+       "alt": "Living and dining area, Jongno residence",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/jongno-2br-2.webp",
+       "alt": "Dining table and sofa, Jongno residence",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/jongno-2br-3.webp",
+       "alt": "Kitchen and dining area, Jongno residence",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/gyeongbokgung.webp",
+       "alt": "Geunjeongjeon throne hall at Gyeongbokgung Palace, a short walk away",
+       "credit": "Basile Morin · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg"
+      }
+     ],
+     "links": [
+      {
+       "label": "Airbnb listing",
+       "url": "https://www.airbnb.com.sg/rooms/1117900749680892546"
+      }
+     ]
+    },
+    {
+     "id": "abnb-jongno-out",
+     "type": "hotel-checkout",
+     "title": "Check out · Jongno residence",
+     "subtitle": "By 11:00",
+     "start": "2026-12-27T11:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "33-14 Gyeonghuigung 1-gil, Jongno-gu, Seoul, South Korea",
+     "provider": "Airbnb",
+     "card": [
+      [
+       "Check-out",
+       "Sun 27 Dec · by 11:00"
+      ]
+     ]
+    },
+    {
+     "id": "sq601",
+     "type": "flight",
+     "title": "SQ 601 · Seoul Incheon → Singapore",
+     "subtitle": "ICN T1 16:55 → SIN 22:30 · Boeing 787 · 4 pax",
+     "start": "2026-12-27T16:55:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "Incheon International Airport Terminal 1",
+     "provider": "Singapore Airlines",
+     "card": [
+      [
+       "Departs",
+       "Sun 27 Dec · 16:55 KST"
+      ],
+      [
+       "From",
+       "Seoul Incheon (ICN) · Terminal 1"
+      ],
+      [
+       "Arrives",
+       "Sun 27 Dec · 22:30 SGT"
+      ],
+      [
+       "To",
+       "Singapore Changi (SIN)"
+      ],
+      [
+       "Passengers",
+       "4"
+      ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/sq601.webp",
+       "alt": "Singapore Airlines Boeing 787 taxiing",
+       "credit": "Paul Schmid · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Singapore_Airlines_Boeing_787-10.jpg"
+      }
+     ]
+    }
+   ],
+   "image": "img/korea",
+   "theme": {
+    "accent": "#ff7a5c",
+    "accent2": "#0f8f84",
+    "tint": "#0b4f4a",
+    "chip": "#bff0e6"
+   }
+  }
+ ]
+}

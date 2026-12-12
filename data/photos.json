@@ -1,0 +1,50 @@
+{
+ "haeundae": {
+  "src": "images/korea-dec-2026/haeundae.webp",
+  "alt": "Haeundae Beach and the Busan skyline",
+  "credit": "StephNurnberg · CC BY 2.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_in_Busan.jpg"
+ },
+ "ktx": {
+  "src": "images/korea-dec-2026/ktx.webp",
+  "alt": "KTX-Sancheon high-speed train at the platform",
+  "credit": "Minseong Kim · CC BY-SA 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:KTX-Sancheon.jpg"
+ },
+ "seoul": {
+  "src": "images/korea-dec-2026/seoul.webp",
+  "alt": "Seoul city skyline with mountains behind",
+  "credit": "Laurie Nevay · CC BY-SA 2.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Skyline_view_from_Seoul_City_(South_Korea).jpg"
+ },
+ "food": {
+  "src": "images/korea-dec-2026/food.webp",
+  "alt": "Jeon pancakes at a Gwangjang Market stall",
+  "credit": "Dr. Thomas Liptak · CC BY-SA 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Seoul,_Jongno_District,_Gwangjang_Market,_Jeon.jpg"
+ },
+ "cafe": {
+  "src": "images/korea-dec-2026/cafe.webp",
+  "alt": "Cosy Seoul cafe interior",
+  "credit": "jillllybean · CC BY-SA 2.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Korea_2015_(23782489932).jpg"
+ },
+ "shopping": {
+  "src": "images/korea-dec-2026/shopping.webp",
+  "alt": "Myeongdong shopping street lit up at night",
+  "credit": "Tristan Surtel · CC BY-SA 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Namdaemun-ro_and_Aloft_Seoul_Myeongdong_by_night.jpg"
+ },
+ "ski": {
+  "src": "images/korea-dec-2026/ski.webp",
+  "alt": "Wide groomed ski slopes in Gangwon",
+  "credit": "Kalatpadai · CC0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Ski_slopes_of_YongPyong_Resort,_2013-03-10.jpg"
+ },
+ "winter": {
+  "src": "images/korea-dec-2026/winter.webp",
+  "alt": "Snow on palace rooftops at Gyeongbokgung",
+  "credit": "Korea.net / Korean Culture and Information Service (Jeon Han) · CC BY-SA 2.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:KOCIS_Korea_Snowfall_in_Gyeongbokgung_19_(11318862306).jpg"
+ }
+}

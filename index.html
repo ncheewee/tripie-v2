@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tripie · Korea Dec 2026</title><meta name="description" content="Tripie v2 · swipe the family Korea trip day by day.">
+<meta name="theme-color" content="#07070d"><meta name="application-name" content="Tripie"><meta name="apple-mobile-web-app-title" content="Tripie">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<div id="app">
+ <header id="top"><button id="menu" class="ib" aria-label="Menu, removed cards and classic view">☰</button><nav id="tabs" role="tablist" aria-label="Trip days"></nav></header>
+ <main id="main"><div id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Activities for the selected day"></div>
+  <button class="nav prev" id="prev" aria-label="Previous card">‹</button><button class="nav next" id="next" aria-label="Next card">›</button><div id="counter" aria-live="polite"></div></main>
+ <footer id="bar"><button id="like" class="bb" aria-pressed="false">👍 <b>0</b></button><button id="talk" class="bb grow">💬 <b>0</b><span>· Ask or comment…</span></button><button id="addq" class="bb add" aria-label="Add an activity to this day">＋</button></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script></body></html>
