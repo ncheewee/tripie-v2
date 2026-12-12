@@ -63,7 +63,7 @@ function cardHTML(c,i,n){const ph=c.photos.length?c.photos:[PH[CITYPHOTO(day)]].
  +(ph.length>1?'<span class="pd">'+ph.map((_,j)=>'<button type="button" class="'+(j?'':'on')+'" data-ph="'+j+'" aria-label="Photo '+(j+1)+'"></button>').join('')+'</span>':'')
  +'<button type="button" class="rm" data-rm aria-label="Remove this card (undo available)">✕</button></div>'
  +'<div class="ov bot"><h2>'+esc(c.title)+'</h2>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'<div class="chips">'+chips.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'<button type="button" class="chip det" data-det>Details ↑</button></div></div>'
- +detailsHTML(c,ph)+'<span class="hint" aria-hidden="true"></span></article>'}
+ +detailsHTML(c,ph)+'</article>'}
 function freeHTML(){const ph=PH[CITYPHOTO(day)],f=fmtDay(day);
  return '<article class="card free" data-i="0" aria-roledescription="slide" aria-label="Free day"><div class="pics"><img class="on" src="'+esc(ph.src)+'" alt="'+esc(ph.alt)+'"></div><div class="scrim t"></div><div class="scrim b"></div>'
  +'<div class="ov top"><span class="tb">'+f.long+'</span><span class="tp free">Free day</span></div>'
@@ -104,13 +104,15 @@ deck.addEventListener('touchmove',e=>{if(!T||e.touches.length!==1)return;const t
  if(!T.lock&&(Math.abs(dx)>8||Math.abs(dy)>8))T.lock=Math.abs(dy)>Math.abs(dx)*1.2?'y':Math.abs(dx)>Math.abs(dy)*1.2?'x':null;
  if(Math.abs(dx)>10||Math.abs(dy)>10)T.moved=true;
  // vertical drag on the open details sheet (at its top) follows the finger downward
+ if(T.lock==='y'&&!T.open&&dy<0){const dp=cardEls()[idx]?.querySelector('.dp');if(dp){dp.style.transition='none';dp.style.transform='translateY(calc(100% - var(--peek) + '+Math.max(dy,-600)+'px))'}}
  if(T.lock==='y'&&T.open&&dy>0&&(!T.dp||T.handle||T.dpTop<=0)){const dp=openCard()?.querySelector('.dp');if(dp&&dp.scrollTop<=0){dp.style.transition='none';dp.style.transform='translateY('+Math.min(dy,400)+'px)'}}}, {passive:true});
 function endTouch(cancel){if(!T)return;const g=T;T=null;const dx=g.lx-g.x,dy=g.ly-g.y;
- const oc=openCard(),dp=oc&&oc.querySelector('.dp');if(dp){dp.style.transition='';dp.style.transform=''}
- if(cancel||!g.moved)return;
+ $$('#deck .dp').forEach(d=>{d.style.transition='';d.style.transform=''});const oc=openCard(),dp=oc&&oc.querySelector('.dp');
+ if(cancel)return;
+ if(!g.moved){if(!g.open&&g.dp&&CARDS[idx]){suppress=true;setTimeout(()=>suppress=false,350);cardEls()[idx]?.classList.add('open')}return}
  suppress=true;setTimeout(()=>suppress=false,350);
  if(g.lock==='y'||(!g.lock&&Math.abs(dy)>Math.abs(dx)*1.2)){
-  if(!g.open&&dy<=-45&&Math.abs(dy)>Math.abs(dx)*1.2){const c=cardEls()[idx];if(c&&CARDS[idx])c.classList.add('open')}
+  if(!g.open&&((dy<=-45)||(g.dp&&dy<=-16))&&Math.abs(dy)>Math.abs(dx)*1.2){const c=cardEls()[idx];if(c&&CARDS[idx])c.classList.add('open')}
   else if(g.open&&oc&&dy>=45&&Math.abs(dy)>Math.abs(dx)*1.2&&(!g.dp||g.handle||(g.dpTop<=0&&dp&&dp.scrollTop<=0)))oc.classList.remove('open');
   return}
  if(Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)){
@@ -191,7 +193,7 @@ deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  if(t.closest('[data-rm]')){const c=CARDS[i];if(c)removeCard(c);return}
  if(t.closest('[data-det]')){card.classList.add('open');return}
  if(t.closest('[data-undet]')){card.classList.remove('open');return}
- if(t.closest('.dp'))return;
+ if(t.closest('.dp')){if(!card.classList.contains('open')&&CARDS[i])card.classList.add('open');return}
  const pd=t.closest('[data-ph]');const imgs=$$('.pics img',card);if(imgs.length<2)return;let cur=imgs.findIndex(x=>x.classList.contains('on'));let nx=pd?+pd.dataset.ph:(t.closest('[data-pics]')||t.closest('.scrim'))?(cur+1)%imgs.length:-1;if(nx<0)return;
  imgs.forEach((x,j)=>x.classList.toggle('on',j===nx));$$('[data-ph]',card).forEach((x,j)=>x.classList.toggle('on',j===nx))});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
