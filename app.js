@@ -3,7 +3,6 @@ const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SB='https://udajruwgcbshupsvoocn.supabase.co/rest/v1',SBK='sb_publishable_8XaJxJGZPLXfbfUGH68E9Q_yWyQzcN2';
 const TRIP='korea-dec-2026',TZ='Asia/Seoul',NAME='tripie.name.v1',P=new URLSearchParams(location.search);
-const CLASSIC='https://ncheewee.github.io/trips/?trip=korea-dec-2026&view=share';
 const CATS={food:['🍜','Food'],sightseeing:['📸','Sightseeing'],shopping:['🛍️','Shopping'],ski:['⛷️','Ski'],cafe:['☕','Cafe'],transport:['🚆','Transport'],other:['✨','Other']};
 const CATPHOTO={food:'food',sightseeing:'winter',shopping:'shopping',ski:'ski',cafe:'cafe',transport:'ktx',other:'seoul'};
 const FALLBACK={'sq616-arr':'haeundae','abnb-busan-out':'haeundae','abnb-mangwon-out':'seoul','drive-high1':'ski','high1-out':'ski','drive-seoul':'winter','abnb-jongno-out':'winter'};
@@ -49,7 +48,7 @@ function rowsHTML(c){if(c.kind==='added'){const r=c.row;return[['When',r.time_la
  const it=c.it,rows=[...(it.card||[])];if(it.address)rows.push(['Address',it.address,'map']);return rows}
 function detailsHTML(c,ph){const it=c.it||{},rows=rowsHTML(c);
  const cr=[...new Map(ph.filter(p=>p.credit).map(p=>[p.credit,p])).values()].map(p=>p.creditUrl?'<a target="_blank" rel="noopener" href="'+esc(p.creditUrl)+'">'+esc(p.credit)+'</a>':esc(p.credit));
- return '<div class="dp" role="dialog" aria-label="Details: '+esc(c.title)+'"><div class="dph"><b>'+esc(c.title)+'</b><button type="button" class="x" data-undet aria-label="Close details">✕</button></div>'
+ return '<div class="dp" role="dialog" aria-label="Details: '+esc(c.title)+'"><div class="dg" aria-hidden="true"></div><div class="dph"><b>'+esc(c.title)+'</b><button type="button" class="x" data-undet aria-label="Close details">✕</button></div>'
  +(it.subtitle?'<p class="dsub">'+esc(it.subtitle)+'</p>':'')+(c.row&&c.row.notes?'<p class="dsub">'+esc(c.row.notes)+'</p>':'')
  +(rows.length?'<div class="rows">'+rows.map(([k,v,m])=>'<div class="r"><span class="k">'+esc(k)+'</span><span class="v">'+(m==='map'?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v)+'">'+esc(v)+'</a>':esc(v))+'</span><button type="button" class="cp" data-copy="'+esc(v)+'">Copy</button></div>').join('')+'</div>':'')
  +((it.links||[]).length||it.address?'<div class="lks">'+(it.links||[]).map(l=>'<a class="chip lk" target="_blank" rel="noopener" href="'+esc(l.url)+'">'+esc(l.label)+' ↗</a>').join('')+(it.address?'<a class="chip lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.address)+'">Map ↗</a>':'')+'</div>':'')
@@ -64,7 +63,7 @@ function cardHTML(c,i,n){const ph=c.photos.length?c.photos:[PH[CITYPHOTO(day)]].
  +(ph.length>1?'<span class="pd">'+ph.map((_,j)=>'<button type="button" class="'+(j?'':'on')+'" data-ph="'+j+'" aria-label="Photo '+(j+1)+'"></button>').join('')+'</span>':'')
  +'<button type="button" class="rm" data-rm aria-label="Remove this card (undo available)">✕</button></div>'
  +'<div class="ov bot"><h2>'+esc(c.title)+'</h2>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'<div class="chips">'+chips.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'<button type="button" class="chip det" data-det>Details ↑</button></div></div>'
- +detailsHTML(c,ph)+'</article>'}
+ +detailsHTML(c,ph)+'<span class="hint" aria-hidden="true"></span></article>'}
 function freeHTML(){const ph=PH[CITYPHOTO(day)],f=fmtDay(day);
  return '<article class="card free" data-i="0" aria-roledescription="slide" aria-label="Free day"><div class="pics"><img class="on" src="'+esc(ph.src)+'" alt="'+esc(ph.alt)+'"></div><div class="scrim t"></div><div class="scrim b"></div>'
  +'<div class="ov top"><span class="tb">'+f.long+'</span><span class="tp free">Free day</span></div>'
@@ -77,8 +76,49 @@ function renderDeck(keepKey){CARDS=cardsFor(day);const n=CARDS.length;let h='';
  deck.innerHTML=h;let k=keepKey?CARDS.findIndex(c=>c.key===keepKey):0;if(k<0)k=Math.min(idx,Math.max(0,n-1));idx=k;
  const el=cardEls()[idx];if(el)deck.scrollLeft=offsetFor(el);updateActive()}
 function go(i){const els=cardEls();i=Math.max(0,Math.min(els.length-1,i));if(els[i])deck.scrollTo({left:offsetFor(els[i]),behavior:'smooth'})}
-function updateActive(){const n=Math.max(CARDS.length,1);$('#counter').innerHTML='<span>'+(idx+1)+' / '+n+'</span>'+(n>1?'<span class="cd">'+Array.from({length:n},(_,i)=>'<i class="'+(i===idx?'on':'')+'"></i>').join('')+'</span>':'');
- $$('#deck .card').forEach((c,i)=>c.classList.toggle('act',i===idx));$('#prev').disabled=idx<=0;$('#next').disabled=idx>=n-1;renderBar()}
+function updateActive(){const n=Math.max(CARDS.length,1),di=DAYS.indexOf(day);$('#counter').textContent=(idx+1)+' of '+n+' · '+fmtDay(day).long;
+ $$('#deck .card').forEach((c,i)=>c.classList.toggle('act',i===idx));$('#prev').disabled=idx<=0&&di<=0;$('#next').disabled=idx>=n-1&&di>=DAYS.length-1;renderSegs();renderBar()}
+function renderSegs(){const s=$('#segs'),n=CARDS.length;s.classList.toggle('free',!n);
+ s.innerHTML=!n?'<button type="button" tabindex="-1" aria-hidden="true"></button>':CARDS.map((c,i)=>'<button type="button" data-seg="'+i+'" class="'+(i===idx?'on':i<idx?'done':'')+'" aria-label="Activity '+(i+1)+' of '+n+': '+esc(c.title)+'"'+(i===idx?' aria-current="true"':'')+'></button>').join('')}
+$('#segs').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(b)go(+b.dataset.seg)});
+
+/* ---------- cross-day navigation ---------- */
+const dayIndex=()=>DAYS.indexOf(day);
+function swapAnim(cls){deck.classList.remove('swap','swap-prev');void deck.offsetWidth;deck.classList.add(cls)}
+function goDay(delta,land){const ni=dayIndex()+delta;if(ni<0||ni>=DAYS.length){nudge(delta);return false}
+ day=DAYS[ni];renderTabs();renderDeck(null);
+ if(land==='last'){idx=Math.max(0,cardEls().length-1);const el=cardEls()[idx];if(el)deck.scrollLeft=offsetFor(el);updateActive()}
+ ensureTab();swapAnim(delta>0?'swap':'swap-prev');return true}
+function nudge(delta){deck.style.setProperty('--ex',(delta>0?-1:1)*10+'px');deck.classList.remove('edged');void deck.offsetWidth;deck.classList.add('edged');setTimeout(()=>deck.classList.remove('edged'),340)}
+function step(dir){const n=cardEls().length;
+ if(dir>0){if(idx>=n-1)goDay(1,'first');else go(idx+1)}
+ else{if(idx<=0)goDay(-1,'last');else go(idx-1)}}
+const atLeft=()=>deck.scrollLeft<=2, atRight=()=>deck.scrollLeft>=deck.scrollWidth-deck.clientWidth-2;
+
+/* ---------- touch gestures: edge swipe across days, swipe up/down for details ---------- */
+let T=null;
+const openCard=()=>$('#deck .card.open');
+deck.addEventListener('touchstart',e=>{if(e.touches.length!==1){T=null;return}const t=e.touches[0],dp=e.target.closest('.dp');
+ T={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,left:atLeft(),right:atRight(),idx,dp,dpTop:dp?dp.scrollTop:0,handle:!!e.target.closest('.dg,.dph'),open:!!openCard(),lock:null,moved:false}},{passive:true});
+deck.addEventListener('touchmove',e=>{if(!T||e.touches.length!==1)return;const t=e.touches[0];T.lx=t.clientX;T.ly=t.clientY;const dx=T.lx-T.x,dy=T.ly-T.y;
+ if(!T.lock&&(Math.abs(dx)>8||Math.abs(dy)>8))T.lock=Math.abs(dy)>Math.abs(dx)*1.2?'y':Math.abs(dx)>Math.abs(dy)*1.2?'x':null;
+ if(Math.abs(dx)>10||Math.abs(dy)>10)T.moved=true;
+ // vertical drag on the open details sheet (at its top) follows the finger downward
+ if(T.lock==='y'&&T.open&&dy>0&&(!T.dp||T.handle||T.dpTop<=0)){const dp=openCard()?.querySelector('.dp');if(dp&&dp.scrollTop<=0){dp.style.transition='none';dp.style.transform='translateY('+Math.min(dy,400)+'px)'}}}, {passive:true});
+function endTouch(cancel){if(!T)return;const g=T;T=null;const dx=g.lx-g.x,dy=g.ly-g.y;
+ const oc=openCard(),dp=oc&&oc.querySelector('.dp');if(dp){dp.style.transition='';dp.style.transform=''}
+ if(cancel||!g.moved)return;
+ suppress=true;setTimeout(()=>suppress=false,350);
+ if(g.lock==='y'||(!g.lock&&Math.abs(dy)>Math.abs(dx)*1.2)){
+  if(!g.open&&dy<=-45&&Math.abs(dy)>Math.abs(dx)*1.2){const c=cardEls()[idx];if(c&&CARDS[idx])c.classList.add('open')}
+  else if(g.open&&oc&&dy>=45&&Math.abs(dy)>Math.abs(dx)*1.2&&(!g.dp||g.handle||(g.dpTop<=0&&dp&&dp.scrollTop<=0)))oc.classList.remove('open');
+  return}
+ if(Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)){
+  const n=cardEls().length;
+  // only when the gesture both began and ended at the edge, and the deck stayed on the edge card
+  if(dx<0&&g.right&&atRight()&&g.idx>=n-1&&idx>=n-1)goDay(1,'first');
+  else if(dx>0&&g.left&&atLeft()&&g.idx<=0&&idx<=0)goDay(-1,'last')}}
+deck.addEventListener('touchend',()=>endTouch(false));deck.addEventListener('touchcancel',()=>endTouch(true));
 let raf=0;deck.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const mid=deck.scrollLeft+deck.clientWidth/2;let b=0,bd=1e9;cardEls().forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;b=i}});if(b!==idx){idx=b;updateActive()}})},{passive:true});
 
 /* ---------- engagement bar ---------- */
@@ -139,16 +179,9 @@ function talkSheet(){const c=active(),k=c.key;
   const row={id:'tmp-'+Date.now(),trip_id:TRIP,card_key:k,kind:fd.get('kind'),body,author,created_at:new Date().toISOString()};ENG.push(row);persist();e.target.body.value='';redraw();renderBar();
   try{const r=await sb('/tripie_v2_engagement',{method:'POST',body:JSON.stringify({trip_id:TRIP,card_key:k,kind:row.kind,body,author})});Object.assign(row,r[0]);persist();redraw()}catch(_){ENG=ENG.filter(x=>x!==row);redraw();renderBar();toast('Couldn’t post — check connection')}}
  setTimeout(redraw,0)})}
-function menuSheet(){const rem=ITEMS.filter(r=>r.status==='removed');const titleOf=r=>r.title||(TRIPD.items.find(i=>i.id===r.base_item_id)||{}).title||'Card';
- openSheet('<h3>Tripie</h3><p class="muted">Korea · 13–27 Dec 2026 · '+(me()?'You’re '+esc(me()):'Not signed in')+'</p>'
- +'<div class="mlist"><div class="mh2">Removed cards · tap to restore</div>'+(rem.length?rem.map(r=>'<button type="button" class="mrow" data-restore="'+esc(r.id)+'"><span>↩︎ '+esc(titleOf(r))+'</span><span class="muted">'+fmtDay(r.day).long+'</span></button>').join(''):'<p class="muted">Nothing removed.</p>')+'</div>'
- +'<div class="acts col"><a class="btn ghost" href="'+CLASSIC+'" target="_blank" rel="noopener">Classic list view ↗</a><button type="button" class="btn ghost" data-name>Change my name</button><button type="button" class="btn ghost" data-sync>↻ Sync now</button><button type="button" class="btn pri" data-close>Done</button></div>',(el,close)=>{
- el.addEventListener('click',e=>{const r=e.target.closest('[data-restore]');if(r){const row=ITEMS.find(x=>String(x.id)===r.dataset.restore);if(row){day=row.day;setItem(row,'active');ensureTab();toast('Restored “'+titleOf(row)+'”')}close();return}
-  if(e.target.closest('[data-name]')){localStorage.removeItem(NAME);close();askName().then(()=>renderBar())}
-  if(e.target.closest('[data-sync]')){loadAll(true);close()}})})}
 
 /* ---------- events ---------- */
-$('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-day]');if(!t||t.dataset.day===day)return;day=t.dataset.day;idx=0;renderTabs();renderDeck(null);ensureTab();deck.classList.remove('swap');void deck.offsetWidth;deck.classList.add('swap')});
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-day]');if(!t||t.dataset.day===day)return;day=t.dataset.day;idx=0;renderTabs();renderDeck(null);ensureTab();swapAnim('swap')});
 deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  const ins=t.closest('[data-ins]');if(ins)return insertSheet(+ins.dataset.ins);
  const card=t.closest('.card');if(!card)return;const i=+card.dataset.i;
@@ -161,13 +194,17 @@ deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  if(t.closest('.dp'))return;
  const pd=t.closest('[data-ph]');const imgs=$$('.pics img',card);if(imgs.length<2)return;let cur=imgs.findIndex(x=>x.classList.contains('on'));let nx=pd?+pd.dataset.ph:(t.closest('[data-pics]')||t.closest('.scrim'))?(cur+1)%imgs.length:-1;if(nx<0)return;
  imgs.forEach((x,j)=>x.classList.toggle('on',j===nx));$$('[data-ph]',card).forEach((x,j)=>x.classList.toggle('on',j===nx))});
-$('#prev').onclick=()=>go(idx-1);$('#next').onclick=()=>go(idx+1);
-$('#like').onclick=toggleLike;$('#talk').onclick=talkSheet;$('#addq').onclick=()=>insertSheet(CARDS.length?Math.min(idx+1,CARDS.length):0);$('#menu').onclick=menuSheet;
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#like').onclick=toggleLike;$('#talk').onclick=talkSheet;$('#addq').onclick=()=>insertSheet(CARDS.length?Math.min(idx+1,CARDS.length):0);
 addEventListener('keydown',e=>{if(document.querySelector('.sh')){if(e.key==='Escape')document.querySelector('.sh')._close();return}if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
- if(e.key==='ArrowRight')go(idx+1);else if(e.key==='ArrowLeft')go(idx-1);else if(e.key==='Escape')$$('.card.open').forEach(c=>c.classList.remove('open'))});
+ if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowUp'){const c=cardEls()[idx];if(c&&CARDS[idx])c.classList.add('open')}else if(e.key==='ArrowDown')$$('.card.open').forEach(c=>c.classList.remove('open'));else if(e.key==='Escape')$$('.card.open').forEach(c=>c.classList.remove('open'))});
 let drag=null;deck.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('button,a,input,.dp'))return;drag={x:e.clientX,s:deck.scrollLeft,m:false}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.m&&Math.abs(dx)>6){drag.m=true;deck.classList.add('dragging')}if(drag.m)deck.scrollLeft=drag.s-dx});
-addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;deck.classList.remove('dragging');if(d.m){const dx=e.clientX-d.x;suppress=true;setTimeout(()=>suppress=false,60);go(idx+(dx<-50&&deck.scrollLeft<=d.s?1:dx>50&&deck.scrollLeft>=d.s?-1:0))}});
+addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;deck.classList.remove('dragging');if(d.m){const dx=e.clientX-d.x;suppress=true;setTimeout(()=>suppress=false,60);const dir=dx<-50&&deck.scrollLeft<=d.s?1:dx>50&&deck.scrollLeft>=d.s?-1:0;if(dir)step(dir);else go(idx)}});
+// trackpad / shift+wheel horizontal overscroll at the edges
+let wx=0,wt=0,wlock=false;deck.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;const now=Date.now();if(now-wt>250)wx=0;wt=now;if(wlock)return;wx+=e.deltaX;
+ if(wx>60&&atRight()&&idx>=cardEls().length-1){wlock=true;goDay(1,'first')}else if(wx<-60&&atLeft()&&idx<=0){wlock=true;goDay(-1,'last')}
+ if(wlock){wx=0;setTimeout(()=>wlock=false,700)}},{passive:true});
 
 /* ---------- sync ---------- */
 async function loadAll(manual){try{const[it,en]=await Promise.all([sb('/tripie_v2_items?trip_id=eq.'+TRIP+'&order=position.asc,created_at.asc&select=*'),sb('/tripie_v2_engagement?trip_id=eq.'+TRIP+'&order=created_at.asc&select=*')]);

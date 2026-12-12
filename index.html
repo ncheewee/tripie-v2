@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="styles.css"></head>
 <body>
 <div id="app">
- <header id="top"><button id="menu" class="ib" aria-label="Menu, removed cards and classic view">☰</button><nav id="tabs" role="tablist" aria-label="Trip days"></nav></header>
+ <header id="top"><div id="segs" role="group" aria-label="Activities in the selected day"></div><nav id="tabs" role="tablist" aria-label="Trip days"></nav></header>
  <main id="main"><div id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Activities for the selected day"></div>
-  <button class="nav prev" id="prev" aria-label="Previous card">‹</button><button class="nav next" id="next" aria-label="Next card">›</button><div id="counter" aria-live="polite"></div></main>
+  <button class="nav prev" id="prev" aria-label="Previous card">‹</button><button class="nav next" id="next" aria-label="Next card">›</button><div id="counter" class="sr" aria-live="polite"></div></main>
  <footer id="bar"><button id="like" class="bb" aria-pressed="false">👍 <b>0</b></button><button id="talk" class="bb grow">💬 <b>0</b><span>· Ask or comment…</span></button><button id="addq" class="bb add" aria-label="Add an activity to this day">＋</button></footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
