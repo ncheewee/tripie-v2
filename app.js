@@ -4,6 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SB='https://udajruwgcbshupsvoocn.supabase.co/rest/v1',SBK='sb_publishable_8XaJxJGZPLXfbfUGH68E9Q_yWyQzcN2';
 const TRIP='korea-dec-2026',TZ='Asia/Seoul',NAME='tripie.name.v1',P=new URLSearchParams(location.search);
 const CATS={food:['🍜','Food'],sightseeing:['📸','Sightseeing'],shopping:['🛍️','Shopping'],ski:['⛷️','Ski'],cafe:['☕','Cafe'],transport:['🚆','Transport'],other:['✨','Other']};
+const ENRICH='https://tripie-enrich-place.ncheewee.workers.dev';
 const CATPHOTO={food:'food',sightseeing:'winter',shopping:'shopping',ski:'ski',cafe:'cafe',transport:'ktx',other:'seoul'};
 const FALLBACK={'sq616-arr':'haeundae','abnb-busan-out':'haeundae','abnb-mangwon-out':'seoul','drive-high1':'ski','high1-out':'ski','drive-seoul':'winter','abnb-jongno-out':'winter'};
 const KIND={booking:'Booking',plan:'Plan',added:'Added'};
@@ -143,7 +144,7 @@ async function needName(){return me()||await askName()}
 
 /* ---------- best-match photo picker ---------- */
 const pickerHTML=()=>'<div class="fld pk"><span>Photo <i class="pkst"></i></span><div class="pks" role="listbox" aria-label="Matching photos"></div></div>';
-function photoPicker(el,{getTitle,getCat,getDay,initial}){const strip=el.querySelector('.pks'),stat=el.querySelector('.pkst');
+function photoPicker(el,{getTitle,getCat,getDay,initial,getAlt}){const strip=el.querySelector('.pks'),stat=el.querySelector('.pkst');
  let list=[],sel=initial||null,picked=!!initial,state='idle',seq=0,timer=0,ctrl=null,q0='';
  const gen=()=>PH[CATPHOTO[getCat()]]||PH.seoul;
  const tile=(p,k)=>'<button type="button" class="pkt'+(sel&&sel.src===p.src?' on':'')+'" data-k="'+k+'" role="option" aria-selected="'+(!!sel&&sel.src===p.src)+'" title="'+esc(p.alt||'')+'"><img src="'+esc(p.thumb||p.src)+'" alt="'+esc(p.alt||'')+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>';
@@ -162,7 +163,8 @@ function photoPicker(el,{getTitle,getCat,getDay,initial}){const strip=el.querySe
   if(q.length<3||!window.TripiePhotos){list=[];state='idle';if(!picked)sel=initial||null;draw();return}
   const my=++seq;ctrl=new AbortController();state='busy';draw();
   try{const res=await TripiePhotos.find(q,TripiePhotos.cityTerms(CITY(getDay())),{signal:ctrl.signal,max:6});if(my!==seq)return;
-   list=res;q0=q;state=res.length?'ok':'none';if(!picked)sel=res[0]||null;draw()}
+   let q1=q;if(!res.length&&getAlt){const a=(getAlt()||'').trim();if(a&&a!==q){const r2=await TripiePhotos.find(a,TripiePhotos.cityTerms(CITY(getDay())),{signal:ctrl.signal,max:6});if(my!==seq)return;if(r2.length){res.push(...r2);q1=a}}}
+   list=res;q0=q1;state=res.length?'ok':'none';if(!picked)sel=res[0]||null;draw()}
   catch(e){if(my!==seq)return;list=[];state='err';if(!picked)sel=initial||null;draw()}}
  return{search(now){if(!initial)picked=false;clearTimeout(timer);if(now||getTitle().trim().length<3)run();else timer=setTimeout(run,450)},
   redraw:draw,getSel:()=>sel?{src:sel.src,alt:sel.alt,credit:sel.credit,creditUrl:sel.creditUrl}:null,
@@ -181,17 +183,36 @@ function photoSheet(row){const cur=row.image_url?{src:row.image_url,thumb:row.im
 
 /* ---------- add / remove / undo ---------- */
 function posFor(i){const a=CARDS[i-1],b=CARDS[i];return a&&b?(a.pos+b.pos)/2:a?a.pos+10:b?b.pos-10:10}
+/* Smart fill: Gemini (via a Cloudflare Worker) turns a casual idea into title / note / vibe / photo search. On demand only. */
+function smartFill(el,form,done,getLast){const btn=el.querySelector('.sfb'),st=el.querySelector('.sfs');let ctrl=null;
+ const say=(t,bad)=>{st.textContent=t;st.classList.toggle('bad',!!bad)};
+ btn.onclick=async()=>{const q=form.elements.title.value.trim();if(q.length<2){say('Type an idea first, like “pork soup near Haeundae”',1);form.elements.title.focus();return}
+  if(navigator.onLine===false){say('Offline · type it in manually',1);return}
+  if(ctrl)ctrl.abort();ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),12000);btn.disabled=true;btn.classList.add('busy');say('Finding it…');
+  try{const r=await fetch(ENRICH,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({query:q.slice(0,200),city:CITY(day),destination:TRIPD.destination||'',dayLabel:fmtDay(day).long})});
+   if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.title)throw new Error('empty');
+   form.elements.title.value=j.title.slice(0,160);
+   const c=form.querySelector('input[name=cat][value="'+(CATS[j.category]?j.category:'other')+'"]');if(c)c.checked=true;
+   const nt=[j.note,j.area].filter(Boolean).join(' · ').slice(0,500),cur=form.elements.notes.value.trim();
+   if(nt&&(!cur||cur===getLast()))form.elements.notes.value=nt;
+   form.dispatchEvent(new Event('change',{bubbles:true}));
+   done({photo_query:j.photo_query||j.title,title:j.title,notes:nt});say('Filled in · tweak anything')}
+  catch(e){say(e.name==='AbortError'?'Took too long · type it in manually':e.message==='429'?'Busy right now · try again in a moment':'Couldn’t reach Smart fill · type it in manually',1)}
+  finally{clearTimeout(t);btn.disabled=false;btn.classList.remove('busy')}}}
 function insertSheet(i){const a=CARDS[i-1],b=CARDS[i],f=fmtDay(day),pos=posFor(i);
  const ctx=a&&b?'Between “'+a.title+'” and “'+b.title+'”':a?'After “'+a.title+'”':b?'Before “'+b.title+'”':'Free day';
  openSheet('<form id="insf"><h3>Add an activity · '+f.long+'</h3><p class="ctx">📍 '+esc(ctx)+'</p>'
  +'<label class="fld"><span>What</span><input name="title" maxlength="160" required placeholder="e.g. Hotteok at BIFF Square" enterkeyhint="next"></label>'
+ +'<div class="sf"><button type="button" class="sfb">✨ Smart fill</button><i class="sfs" role="status" aria-live="polite"></i></div>'
  +pickerHTML()
  +'<div class="fld"><span>Vibe</span><div class="pills">'+Object.entries(CATS).map(([k,[e,l]])=>'<label class="pill"><input type="radio" name="cat" value="'+k+'"'+(k==='sightseeing'?' checked':'')+'><span>'+e+' '+l+'</span></label>').join('')+'</div></div>'
  +'<div class="two"><label class="fld"><span>Time (optional)</span><input name="time" type="time"></label><label class="fld"><span>Your name</span><input name="author" maxlength="40" required autocomplete="given-name" value="'+esc(me())+'"></label></div>'
  +'<label class="fld"><span>Note (optional)</span><input name="notes" maxlength="500" placeholder="Why, cost, booking tip…"></label>'
  +'<div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn pri">＋ Add</button></div></form>',(el,close)=>{
- const form=el.querySelector('form'),pk=photoPicker(el,{getTitle:()=>form.elements.title.value,getCat:()=>form.querySelector('input[name=cat]:checked').value,getDay:()=>day});pk.draw();
- form.elements.title.addEventListener('input',()=>pk.search(false));form.addEventListener('change',e=>{if(e.target.name==='cat')pk.redraw()});
+ const form=el.querySelector('form');let pq='',alt='',lastNote=null;
+ const pk=photoPicker(el,{getTitle:()=>pq||form.elements.title.value,getAlt:()=>alt,getCat:()=>form.querySelector('input[name=cat]:checked').value,getDay:()=>day});pk.draw();
+ form.elements.title.addEventListener('input',()=>{pq='';alt='';pk.search(false)});
+ smartFill(el,form,r=>{pq=r.photo_query;alt=r.title;lastNote=r.notes;pk.search(true)},()=>lastNote);form.addEventListener('change',e=>{if(e.target.name==='cat')pk.redraw()});
  el.querySelector('form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),title=String(fd.get('title')).trim(),author=String(fd.get('author')).trim();if(!title||!author)return;localStorage.setItem(NAME,author);
   const t=String(fd.get('time')||'');const row={id:'tmp-'+Date.now(),trip_id:TRIP,day,position:pos,title,time_label:t?t+' KST':null,notes:String(fd.get('notes')||'').trim()||null,category:fd.get('cat')||'other',author,status:'active',base_item_id:null,created_at:new Date().toISOString()};
   const ph=pk.getSel();if(ph)Object.assign(row,{image_url:ph.src,image_credit:ph.credit||null,image_credit_url:ph.creditUrl||null});const auto=!ph&&pk.needsAuto();
