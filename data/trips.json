@@ -132,6 +132,57 @@
      ]
     },
     {
+     "id": "ktx036",
+     "type": "train",
+     "title": "KTX-Cheongryong 036 · Busan → Seoul",
+     "subtitle": "Busan Station 12:34 → Seoul Station 15:00 · Economy · 4 tickets",
+     "start": "2026-12-18T12:34:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "Busan Station, Busan, South Korea",
+     "provider": "Korail",
+     "card": [
+      [
+       "Departs",
+       "Fri 18 Dec · 12:34 KST"
+      ],
+      [
+       "From",
+       "Busan Station"
+      ],
+      [
+       "Arrives",
+       "Fri 18 Dec · 15:00 KST"
+      ],
+      [
+       "To",
+       "Seoul Station"
+      ],
+      [
+       "Seats",
+       "Economy · Forward-facing · Car 4"
+      ],
+      [
+       "Passengers",
+       "4"
+      ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/ktx-cheongryong.webp",
+       "alt": "KTX-Cheongryong high-speed train",
+       "credit": "Takeshi Aida · CC BY-SA 2.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Korail_KTX-Cheongryong,_Guro_(20241103a)_(54220770284).jpg"
+      }
+     ],
+     "links": [
+      {
+       "label": "Korail",
+       "url": "https://www.korail.com"
+      }
+     ],
+     "note": "Platform shown 15 min before departure. Show the live ticket on korail.com — screenshots aren't accepted."
+    },
+    {
      "id": "abnb-mangwon-in",
      "type": "hotel-checkin",
      "title": "Check in · Mangwon suite, Mapo (Airbnb)",
