@@ -30,7 +30,13 @@ let tt;function toast(msg,undo){const t=$('#toast');t.innerHTML='<span>'+esc(msg
 /* ---------- cards ---------- */
 function photosOf(it){if(it.photos&&it.photos.length)return it.photos;if(it.id==='car-return'){const p=TRIPD.items.find(x=>x.id==='car-pickup');if(p&&p.photos)return p.photos}
  const f=FALLBACK[it.id];return f&&PH[f]?[PH[f]]:[]}
-const rowPhotos=r=>r.image_url?[{src:r.image_url,alt:r.title,credit:r.image_credit||'',creditUrl:r.image_credit_url||''}]:(PH[CATPHOTO[r.category||'other']]?[PH[CATPHOTO[r.category||'other']]]:[]);
+const MAXP=3;
+const ownPhotos=r=>{const im=Array.isArray(r.images)?r.images.filter(x=>x&&x.url).slice(0,MAXP):[];
+ if(im.length)return im.map(x=>({src:x.url,alt:r.title,credit:x.credit||'',creditUrl:x.credit_url||''}));
+ return r.image_url?[{src:r.image_url,alt:r.title,credit:r.image_credit||'',creditUrl:r.image_credit_url||''}]:[]};
+const rowPhotos=r=>{const o=ownPhotos(r);return o.length?o:(PH[CATPHOTO[r.category||'other']]?[PH[CATPHOTO[r.category||'other']]]:[])};
+/* first photo goes into the legacy image_* columns so older rows/code keep working; all (max 3) go into images */
+const imgFields=ps=>{const a=(ps||[]).slice(0,MAXP),f=a[0];return{image_url:f?f.src:null,image_credit:f?f.credit||null:null,image_credit_url:f?f.creditUrl||null:null,images:a.length?a.map(p=>({url:p.src,credit:p.credit||'',credit_url:p.creditUrl||''})):null}};
 function cardsFor(d){const base=TRIPD.items.filter(i=>dayKey(i.start,i.tz||TZ)===d).sort((a,b)=>a.start.localeCompare(b.start))
   .map((it,i)=>({key:it.id,kind:it.plan?'plan':'booking',it,pos:(i+1)*10,title:it.title,time:fmtTime(it.start,it.tz||TZ),photos:photosOf(it)}));
  const hidden=new Set(ITEMS.filter(r=>r.base_item_id&&r.status==='removed').map(r=>r.base_item_id));
@@ -51,22 +57,23 @@ function ensureTab(){const t=$('#tabs .tab.on'),s=$('#tabs');if(!t)return;if(t.o
 const slot=(i,a,b)=>'<div class="slot"><button type="button" class="plus" data-ins="'+i+'" aria-label="Add an activity '+(a&&b?'between '+esc(a.title)+' and '+esc(b.title):a?'after '+esc(a.title):b?'before '+esc(b.title):'on this day')+'">＋</button></div>';
 function rowsHTML(c){if(c.kind==='added'){const r=c.row;return[['When',r.time_label||'Any time'],['Vibe',(CATS[r.category]||CATS.other).join(' ')],['Added by',r.author],['Added',ago(r.created_at||new Date().toISOString())]]}
  const it=c.it,rows=[...(it.card||[])];if(it.address)rows.push(['Address',it.address,'map']);return rows}
+const credLink=p=>p.creditUrl?'<a target="_blank" rel="noopener" href="'+esc(p.creditUrl)+'">'+esc(p.credit)+'</a>':esc(p.credit);
 function detailsHTML(c,ph){const it=c.it||{},rows=rowsHTML(c);
- const cr=[...new Map(ph.filter(p=>p.credit).map(p=>[p.credit,p])).values()].map(p=>p.creditUrl?'<a target="_blank" rel="noopener" href="'+esc(p.creditUrl)+'">'+esc(p.credit)+'</a>':esc(p.credit));
+ const cr=[...new Map((ph.length>1?ph.slice(0,1):ph).filter(p=>p.credit).map(p=>[p.credit,p])).values()].map(credLink);
  return '<div class="dp" role="dialog" aria-label="Details: '+esc(c.title)+'"><div class="dg" aria-hidden="true"></div><div class="dph"><b>'+esc(c.title)+'</b><button type="button" class="x" data-undet aria-label="Close details">✕</button></div>'
  +(it.subtitle?'<p class="dsub">'+esc(it.subtitle)+'</p>':'')+(c.row&&c.row.notes?'<p class="dsub">'+esc(c.row.notes)+'</p>':'')
  +(rows.length?'<div class="rows">'+rows.map(([k,v,m])=>'<div class="r"><span class="k">'+esc(k)+'</span><span class="v">'+(m==='map'?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v)+'">'+esc(v)+'</a>':esc(v))+'</span><button type="button" class="cp" data-copy="'+esc(v)+'">Copy</button></div>').join('')+'</div>':'')
  +((it.links||[]).length||it.address?'<div class="lks">'+(it.links||[]).map(l=>'<a class="chip lk" target="_blank" rel="noopener" href="'+esc(l.url)+'">'+esc(l.label)+' ↗</a>').join('')+(it.address?'<a class="chip lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.address)+'">Map ↗</a>':'')+'</div>':'')
- +(it.note?'<p class="dnote">'+esc(it.note)+'</p>':'')+(cr.length?'<p class="cred">📷 '+cr.join(' · ')+'</p>':'')+'</div>'}
+ +(it.note?'<p class="dnote">'+esc(it.note)+'</p>':'')+(cr.length||ph.length>1?'<p class="cred" data-cred'+(cr.length?'':' hidden')+'>📷 '+cr.join(' · ')+'</p>':'')+'</div>'}
 function cardHTML(c,i,n){const ph=c.photos.length?c.photos:[PH[CITYPHOTO(day)]].filter(Boolean);
  const sub=c.kind==='added'?(c.row.notes||''):(c.it.subtitle||'');
  const chips=c.kind==='added'?[(CATS[c.row.category]||CATS.other).join(' '),'by '+c.row.author]:[CITY(day),c.it.provider].filter(Boolean);
  return '<article class="card k-'+c.kind+'" data-i="'+i+'" data-key="'+esc(c.key)+'" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+': '+esc(c.title)+'">'
- +'<div class="pics" data-pics>'+ph.map((p,j)=>'<img src="'+esc(p.src)+'" alt="'+esc(p.alt||c.title)+'" decoding="async"'+(j?' loading="lazy"':'')+' class="'+(j?'':'on')+'">').join('')+'</div>'
+ +'<div class="pics" data-pics>'+ph.map((p,j)=>'<img src="'+esc(p.src)+'" alt="'+esc(p.alt||c.title)+'" decoding="async"'+(ph.length>1?' data-cr="'+esc(p.credit||'')+'" data-cu="'+esc(p.creditUrl||'')+'"':'')+(j?' loading="lazy"':'')+' class="'+(j?'':'on')+'">').join('')+'</div>'
  +'<div class="scrim t"></div><div class="scrim b"></div>'
  +'<div class="ov top">'+(c.time?'<span class="tb">'+esc(c.time)+'</span>':'')+'<span class="tp '+c.kind+'">'+KIND[c.kind]+'</span><span class="sp"></span>'
- +(ph.length>1?'<span class="pd">'+ph.map((_,j)=>'<button type="button" class="'+(j?'':'on')+'" data-ph="'+j+'" aria-label="Photo '+(j+1)+'"></button>').join('')+'</span>':'')
- +(c.kind==='added'?'<button type="button" class="rm sw" data-sw aria-label="Change photo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button>':'')+'<button type="button" class="rm" data-rm aria-label="Remove this card (undo available)">✕</button></div>'
+ +(ph.length>1?'<span class="pd" role="group" aria-label="Photos">'+ph.map((_,j)=>'<button type="button" class="'+(j?'':'on')+'" data-ph="'+j+'" aria-label="Photo '+(j+1)+' of '+ph.length+'"></button>').join('')+'</span>':'')
+ +(c.kind==='added'?'<button type="button" class="rm sw" data-sw aria-label="Change photos"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button>':'')+'<button type="button" class="rm" data-rm aria-label="Remove this card (undo available)">✕</button></div>'
  +'<div class="ov bot"><h2>'+esc(c.title)+'</h2>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'<div class="chips">'+chips.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'<button type="button" class="chip det" data-det>Details ↑</button></div></div>'
  +detailsHTML(c,ph)+'</article>'}
 function freeHTML(){const ph=PH[CITYPHOTO(day)],f=fmtDay(day);
@@ -89,11 +96,23 @@ $('#segs').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');i
 
 /* ---------- cross-day navigation ---------- */
 const dayIndex=()=>DAYS.indexOf(day);
-function swapAnim(cls){deck.classList.remove('swap','swap-prev');void deck.offsetWidth;deck.classList.add(cls)}
-function goDay(delta,land){const ni=dayIndex()+delta;if(ni<0||ni>=DAYS.length){nudge(delta);return false}
- day=DAYS[ni];renderTabs();renderDeck(null);
+/* Day change = a rigid horizontal carousel: the old deck is cloned into a ghost that slides out while the new deck slides in
+   from the opposite side. dir>0 (next day): old exits left, new enters from the right. dir<0 (previous day): old exits right, new enters from the left. */
+const REDUCE=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+function ghostDeck(){$$('.deck-ghost').forEach(g=>g.remove());if(REDUCE.matches||!deck.firstChild||!deck.animate)return null;
+ const g=document.createElement('div'),inner=deck.cloneNode(true),cs=getComputedStyle(deck);inner.removeAttribute('id');inner.removeAttribute('tabindex');inner.className='';
+ inner.style.cssText='display:flex;align-items:stretch;overflow:hidden;width:100%;height:100%;box-sizing:border-box;padding:'+cs.padding+';scroll-snap-type:none';
+ g.className='deck-ghost';g.setAttribute('aria-hidden','true');g.style.cssText='position:absolute;left:'+deck.offsetLeft+'px;top:'+deck.offsetTop+'px;width:'+deck.offsetWidth+'px;height:'+deck.offsetHeight+'px;overflow:hidden;pointer-events:none;will-change:transform,opacity';
+ g.appendChild(inner);deck.parentNode.appendChild(g);inner.scrollLeft=deck.scrollLeft;return g}
+function slideDeck(g,dir){const o={duration:420,easing:'cubic-bezier(.22,.8,.2,1)'};
+ deck.getAnimations().forEach(a=>{if(a.id==='daySlide')a.cancel()});
+ if(g){const a=g.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX('+(-dir*100)+'%)',opacity:0}],{...o,fill:'forwards'});a.onfinish=a.oncancel=()=>g.remove();setTimeout(()=>g.remove(),900)}
+ if(deck.animate){const a=deck.animate([{transform:'translateX('+(dir*100)+'%)',opacity:.35},{transform:'translateX(0)',opacity:1}],o);a.id='daySlide'}}
+function showDay(ni,land){const cur=dayIndex();if(ni===cur||ni<0||ni>=DAYS.length)return false;const dir=ni>cur?1:-1,g=ghostDeck();
+ day=DAYS[ni];idx=0;renderTabs();renderDeck(null);
  if(land==='last'){idx=Math.max(0,cardEls().length-1);const el=cardEls()[idx];if(el)deck.scrollLeft=offsetFor(el);updateActive()}
- ensureTab();swapAnim(delta>0?'swap':'swap-prev');return true}
+ ensureTab();slideDeck(g,dir);return true}
+function goDay(delta,land){const ni=dayIndex()+delta;if(ni<0||ni>=DAYS.length){nudge(delta);return false}return showDay(ni,land)}
 function nudge(delta){deck.style.setProperty('--ex',(delta>0?-1:1)*10+'px');deck.classList.remove('edged');void deck.offsetWidth;deck.classList.add('edged');setTimeout(()=>deck.classList.remove('edged'),340)}
 function step(dir){const n=cardEls().length;
  if(dir>0){if(idx>=n-1)goDay(1,'first');else go(idx+1)}
@@ -108,9 +127,11 @@ deck.addEventListener('touchstart',e=>{if(e.touches.length!==1){T=null;return}co
 deck.addEventListener('touchmove',e=>{if(!T||e.touches.length!==1)return;const t=e.touches[0];T.lx=t.clientX;T.ly=t.clientY;const dx=T.lx-T.x,dy=T.ly-T.y;
  if(!T.lock&&(Math.abs(dx)>8||Math.abs(dy)>8))T.lock=Math.abs(dy)>Math.abs(dx)*1.2?'y':Math.abs(dx)>Math.abs(dy)*1.2?'x':null;
  if(Math.abs(dx)>10||Math.abs(dy)>10)T.moved=true;
+ // at the first/last card an outward horizontal drag must not hand over to the browser (Chrome's swipe-back / overscroll navigation steals right-swipes at the start of the day)
+ if(T.lock==='x'&&e.cancelable&&((dx>0&&T.left&&atLeft())||(dx<0&&T.right&&atRight())))e.preventDefault();
  // vertical drag on the open details sheet (at its top) follows the finger downward
  if(T.lock==='y'&&!T.open&&dy<0){const dp=cardEls()[idx]?.querySelector('.dp');if(dp){dp.style.transition='none';dp.style.transform='translateY(calc(100% - var(--peek) + '+Math.max(dy,-600)+'px))'}}
- if(T.lock==='y'&&T.open&&dy>0&&(!T.dp||T.handle||T.dpTop<=0)){const dp=openCard()?.querySelector('.dp');if(dp&&dp.scrollTop<=0){dp.style.transition='none';dp.style.transform='translateY('+Math.min(dy,400)+'px)'}}}, {passive:true});
+ if(T.lock==='y'&&T.open&&dy>0&&(!T.dp||T.handle||T.dpTop<=0)){const dp=openCard()?.querySelector('.dp');if(dp&&dp.scrollTop<=0){dp.style.transition='none';dp.style.transform='translateY('+Math.min(dy,400)+'px)'}}}, {passive:false});
 function endTouch(cancel){if(!T)return;const g=T;T=null;const dx=g.lx-g.x,dy=g.ly-g.y;
  $$('#deck .dp').forEach(d=>{d.style.transition='';d.style.transform=''});const oc=openCard(),dp=oc&&oc.querySelector('.dp');
  if(cancel)return;
@@ -143,42 +164,50 @@ function askName(){return new Promise(res=>{let done=false;openSheet('<form><h3>
 async function needName(){return me()||await askName()}
 
 /* ---------- best-match photo picker ---------- */
-const pickerHTML=()=>'<div class="fld pk"><span>Photo <i class="pkst"></i></span><div class="pks" role="listbox" aria-label="Matching photos"></div></div>';
-function photoPicker(el,{getTitle,getCat,getDay,initial,getAlt}){const strip=el.querySelector('.pks'),stat=el.querySelector('.pkst');
- let list=[],sel=initial||null,picked=!!initial,state='idle',seq=0,timer=0,ctrl=null,q0='';
- const gen=()=>PH[CATPHOTO[getCat()]]||PH.seoul;
- const tile=(p,k)=>'<button type="button" class="pkt'+(sel&&sel.src===p.src?' on':'')+'" data-k="'+k+'" role="option" aria-selected="'+(!!sel&&sel.src===p.src)+'" title="'+esc(p.alt||'')+'"><img src="'+esc(p.thumb||p.src)+'" alt="'+esc(p.alt||'')+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>';
- function draw(){let h='';
-  if(initial&&!list.some(p=>p.src===initial.src))h+=tile(initial,'cur');
+const pickerHTML=()=>'<div class="fld pk"><span>Photos <em class="pkc"></em><i class="pkst"></i></span><div class="pks" role="listbox" aria-multiselectable="true" aria-label="Matching photos, pick up to '+MAXP+'"></div></div>';
+/* multi-select (max 3, numbered in pick order). initial = array of photos already on the card. */
+function photoPicker(el,{getTitle,getCat,getDay,initial,getAlt}){const strip=el.querySelector('.pks'),stat=el.querySelector('.pkst'),cnt=el.querySelector('.pkc');
+ const init=(initial||[]).slice(0,MAXP);let list=[],shown=[],sel=init.slice(),picked=init.length>0,state='idle',seq=0,timer=0,ctrl=null,q0='',hint='';
+ const gen=()=>PH[CATPHOTO[getCat()]]||PH.seoul,at=p=>sel.findIndex(s=>s.src===p.src);
+ const tile=(p,k)=>{const n=at(p);return '<button type="button" class="pkt'+(n>=0?' on':'')+'" data-k="'+k+'" role="option" aria-selected="'+(n>=0)+'" aria-label="'+esc(p.alt||'Photo')+(n>=0?' · selected '+(n+1):'')+'" title="'+esc(p.alt||'')+'"><img src="'+esc(p.thumb||p.src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'+(n>=0?'<b class="pkn">'+(n+1)+'</b>':'')+'</button>'};
+ function draw(){const sl=strip.scrollLeft;let h='';
+  shown=[...sel.filter(s=>!list.some(p=>p.src===s.src)),...list];
   if(state==='busy'&&!list.length)h+='<span class="pkt sk"></span>'.repeat(4);
-  h+=list.map((p,i)=>tile(p,i)).join('');
-  h+='<button type="button" class="pkt gen'+(!sel?' on':'')+'" data-k="-1" role="option" aria-selected="'+!sel+'"><img src="'+esc(gen().src)+'" alt=""><span>Generic</span></button>';
-  strip.innerHTML=h;
+  h+=shown.map((p,i)=>tile(p,i)).join('');
+  h+='<button type="button" class="pkt gen'+(!sel.length?' on':'')+'" data-k="-1" role="option" aria-selected="'+!sel.length+'"><img src="'+esc(gen().src)+'" alt=""><span>Generic</span></button>';
+  strip.innerHTML=h;strip.scrollLeft=sl;
+  cnt.textContent=hint||(sel.length?sel.length+'/'+MAXP+' selected':'Pick up to '+MAXP);cnt.classList.toggle('full',sel.length>=MAXP);
   stat.textContent=state==='busy'?'Finding the best match…':state==='ok'?'Best match for “'+q0+'”':state==='none'?'No exact match · using a generic photo':state==='err'?'Offline · generic photo for now':'';}
- strip.addEventListener('click',e=>{const b=e.target.closest('.pkt[data-k]');if(!b)return;const k=b.dataset.k;sel=k==='-1'?null:k==='cur'?initial:list[+k];picked=true;draw()});
- strip.addEventListener('error',e=>{const im=e.target,b=im.closest&&im.closest('.pkt[data-k]');if(!b||b.classList.contains('gen'))return;const k=b.dataset.k;if(k==='cur')return;const p=list[+k];if(!p)return;
+ strip.addEventListener('click',e=>{const b=e.target.closest('.pkt[data-k]');if(!b)return;picked=true;hint='';
+  if(b.dataset.k==='-1'){sel=[];draw();return}
+  const p=shown[+b.dataset.k];if(!p)return;const n=at(p);
+  if(n>=0)sel.splice(n,1);            // tap a selected photo = deselect (the rest renumber)
+  else if(sel.length<MAXP)sel.push(p);
+  else{sel[MAXP-1]=p;hint='Max '+MAXP+' · replaced photo '+MAXP}  // 4th tap gently swaps the last one
+  draw()});
+ strip.addEventListener('error',e=>{const im=e.target,b=im.closest&&im.closest('.pkt[data-k]');if(!b||b.classList.contains('gen'))return;const p=shown[+b.dataset.k];if(!p)return;
   if(p.thumb&&p.thumb!==p.src&&!im.dataset.x){im.dataset.x='1';im.src=p.src;return}
-  list.splice(+k,1);if(sel===p){sel=picked?null:list[0]||null}draw()},true);
+  const li=list.indexOf(p);if(li<0)return;list.splice(li,1);sel=sel.filter(s=>s.src!==p.src);draw()},true);
  async function run(){const q=getTitle().trim();clearTimeout(timer);if(ctrl)ctrl.abort();
-  if(q.length<3||!window.TripiePhotos){list=[];state='idle';if(!picked)sel=initial||null;draw();return}
+  if(q.length<3||!window.TripiePhotos){list=[];state='idle';if(!picked)sel=init.slice();draw();return}
   const my=++seq;ctrl=new AbortController();state='busy';draw();
   try{const res=await TripiePhotos.find(q,TripiePhotos.cityTerms(CITY(getDay())),{signal:ctrl.signal,max:6});if(my!==seq)return;
    let q1=q;if(!res.length&&getAlt){const a=(getAlt()||'').trim();if(a&&a!==q){const r2=await TripiePhotos.find(a,TripiePhotos.cityTerms(CITY(getDay())),{signal:ctrl.signal,max:6});if(my!==seq)return;if(r2.length){res.push(...r2);q1=a}}}
-   list=res;q0=q1;state=res.length?'ok':'none';if(!picked)sel=res[0]||null;draw()}
-  catch(e){if(my!==seq)return;list=[];state='err';if(!picked)sel=initial||null;draw()}}
- return{search(now){if(!initial)picked=false;clearTimeout(timer);if(now||getTitle().trim().length<3)run();else timer=setTimeout(run,450)},
-  redraw:draw,getSel:()=>sel?{src:sel.src,alt:sel.alt,credit:sel.credit,creditUrl:sel.creditUrl}:null,
-  needsAuto:()=>!sel&&!picked&&state!=='none'&&getTitle().trim().length>=3,draw}}
+   list=res;q0=q1;state=res.length?'ok':'none';if(!picked)sel=res[0]?[res[0]]:[];draw()}
+  catch(e){if(my!==seq)return;list=[];state='err';if(!picked)sel=init.slice();draw()}}
+ return{search(now){if(!init.length){picked=false;hint=''}clearTimeout(timer);if(now||getTitle().trim().length<3)run();else timer=setTimeout(run,450)},
+  redraw:draw,getSel:()=>sel.map(p=>({src:p.src,alt:p.alt,credit:p.credit,creditUrl:p.creditUrl})),
+  needsAuto:()=>!sel.length&&!picked&&state!=='none'&&getTitle().trim().length>=3,draw}}
 async function autoPhoto(row){try{const r=await TripiePhotos.find(row.title,TripiePhotos.cityTerms(CITY(row.day)),{max:1}),p=r[0];if(!p)return;
  if(row._p)await row._p.catch(()=>{});if(row.image_url)return;
- Object.assign(row,{image_url:p.src,image_credit:p.credit,image_credit_url:p.creditUrl});persist();refresh();
- await sb('/tripie_v2_items?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:JSON.stringify({image_url:p.src,image_credit:p.credit,image_credit_url:p.creditUrl})})}catch(e){}}
-function photoSheet(row){const cur=row.image_url?{src:row.image_url,thumb:row.image_url,alt:row.title,credit:row.image_credit,creditUrl:row.image_credit_url}:null;
- openSheet('<form id="phf"><h3>Change photo</h3><p class="ctx">📍 '+esc(CITY(row.day))+'</p><label class="fld"><span>Search</span><input name="q" maxlength="160" value="'+esc(row.title)+'" enterkeyhint="search"></label>'+pickerHTML()
+ const o=imgFields([p]);Object.assign(row,o);persist();refresh();
+ await sb('/tripie_v2_items?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:JSON.stringify(o)})}catch(e){}}
+function photoSheet(row){const cur=ownPhotos(row).map(p=>({...p,thumb:p.src}));
+ openSheet('<form id="phf"><h3>Change photos</h3><p class="ctx">📍 '+esc(CITY(row.day))+'</p><label class="fld"><span>Search</span><input name="q" maxlength="160" value="'+esc(row.title)+'" enterkeyhint="search"></label>'+pickerHTML()
  +'<div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn pri">Save</button></div></form>',(el,close)=>{
  const f=el.querySelector('form'),pk=photoPicker(el,{getTitle:()=>f.q.value,getCat:()=>row.category||'other',getDay:()=>row.day,initial:cur});pk.draw();pk.search(true);
  f.q.addEventListener('input',()=>pk.search(false));
- f.onsubmit=async e=>{e.preventDefault();const p=pk.getSel(),o={image_url:p?p.src:null,image_credit:p?p.credit:null,image_credit_url:p?p.creditUrl:null};close();
+ f.onsubmit=async e=>{e.preventDefault();const o=imgFields(pk.getSel());close();
   Object.assign(row,o);persist();refresh();try{if(row._p)await row._p;await sb('/tripie_v2_items?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:JSON.stringify(o)})}catch(_){toast('Couldn’t sync photo — will retry when online')}}})}
 
 /* ---------- add / remove / undo ---------- */
@@ -215,7 +244,7 @@ function insertSheet(i){const a=CARDS[i-1],b=CARDS[i],f=fmtDay(day),pos=posFor(i
  smartFill(el,form,r=>{pq=r.photo_query;alt=r.title;lastNote=r.notes;pk.search(true)},()=>lastNote);form.addEventListener('change',e=>{if(e.target.name==='cat')pk.redraw()});
  el.querySelector('form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),title=String(fd.get('title')).trim(),author=String(fd.get('author')).trim();if(!title||!author)return;localStorage.setItem(NAME,author);
   const t=String(fd.get('time')||'');const row={id:'tmp-'+Date.now(),trip_id:TRIP,day,position:pos,title,time_label:t?t+' KST':null,notes:String(fd.get('notes')||'').trim()||null,category:fd.get('cat')||'other',author,status:'active',base_item_id:null,created_at:new Date().toISOString()};
-  const ph=pk.getSel();if(ph)Object.assign(row,{image_url:ph.src,image_credit:ph.credit||null,image_credit_url:ph.creditUrl||null});const auto=!ph&&pk.needsAuto();
+  const ph=pk.getSel();if(ph.length)Object.assign(row,imgFields(ph));const auto=!ph.length&&pk.needsAuto();
   ITEMS.push(row);close();refresh('u:'+row.id);toast('Added “'+title+'”',()=>setItem(row,'removed'));
   row._p=sb('/tripie_v2_items',{method:'POST',body:JSON.stringify((({id,created_at,_p,...o})=>o)(row))}).then(r=>{const old='u:'+row.id;Object.assign(row,r[0]);persist();const keep=active().key===old?'u:'+row.id:active().key;refresh(keep)}).catch(()=>{ITEMS=ITEMS.filter(x=>x!==row);refresh();toast('Couldn’t add — check connection')});
   if(auto)autoPhoto(row)}})}
@@ -251,7 +280,9 @@ function talkSheet(){const c=active(),k=c.key;
  setTimeout(redraw,0)})}
 
 /* ---------- events ---------- */
-$('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-day]');if(!t||t.dataset.day===day)return;day=t.dataset.day;idx=0;renderTabs();renderDeck(null);ensureTab();swapAnim('swap')});
+function showPhoto(card,imgs,nx){imgs.forEach((x,j)=>x.classList.toggle('on',j===nx));$$('[data-ph]',card).forEach((x,j)=>{x.classList.toggle('on',j===nx);x.setAttribute('aria-current',j===nx)});
+ const im=imgs[nx],cr=card.querySelector('[data-cred]');if(cr&&im){const c=im.dataset.cr||'';cr.hidden=!c;cr.innerHTML=c?'📷 '+credLink({credit:c,creditUrl:im.dataset.cu||''}):''}}
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-day]');if(!t||t.dataset.day===day)return;showDay(DAYS.indexOf(t.dataset.day),'first')});
 deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  const ins=t.closest('[data-ins]');if(ins)return insertSheet(+ins.dataset.ins);
  const card=t.closest('.card');if(!card)return;const i=+card.dataset.i;
@@ -264,7 +295,7 @@ deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  if(t.closest('[data-undet]')){card.classList.remove('open');return}
  if(t.closest('.dp')){if(!card.classList.contains('open')&&CARDS[i])card.classList.add('open');return}
  const pd=t.closest('[data-ph]');const imgs=$$('.pics img',card);if(imgs.length<2)return;let cur=imgs.findIndex(x=>x.classList.contains('on'));let nx=pd?+pd.dataset.ph:(t.closest('[data-pics]')||t.closest('.scrim'))?(cur+1)%imgs.length:-1;if(nx<0)return;
- imgs.forEach((x,j)=>x.classList.toggle('on',j===nx));$$('[data-ph]',card).forEach((x,j)=>x.classList.toggle('on',j===nx))});
+ showPhoto(card,imgs,nx)});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#like').onclick=toggleLike;$('#talk').onclick=talkSheet;$('#addq').onclick=()=>insertSheet(CARDS.length?Math.min(idx+1,CARDS.length):0);
 addEventListener('keydown',e=>{if(document.querySelector('.sh')){if(e.key==='Escape')document.querySelector('.sh')._close();return}if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
