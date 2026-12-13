@@ -41,7 +41,7 @@ deck.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||
  const f=c&&c.row?PH[CATPHOTO[c.row.category||'other']]:PH[CITYPHOTO(day)];if(f)im.src=f.src},true);
 
 /* ---------- tabs ---------- */
-function renderTabs(){$('#tabs').innerHTML=DAYS.map(d=>{const f=fmtDay(d),n=cardsFor(d).length;
+function renderTabs(){if(window.TripieWeather)TripieWeather.render();$('#tabs').innerHTML=DAYS.map(d=>{const f=fmtDay(d),n=cardsFor(d).length;
  return '<button role="tab" type="button" class="tab'+(d===day?' on':'')+(d<TODAY?' past':'')+(d===TODAY?' today':'')+'" data-day="'+d+'" aria-selected="'+(d===day)+'"><span class="dw">'+f.w+' <b>'+f.n+'</b></span><span class="cty">'+esc(CITY(d).replace(' → ','→'))+'</span><span class="dots" aria-label="'+n+' activities">'+(n?'<i></i>'.repeat(Math.min(n,5)):'<i class="o"></i>')+'</span></button>'}).join('')}
 function anchorTabs(){const a=TODAY<DAYS[0]?DAYS[0]:TODAY>DAYS[DAYS.length-1]?DAYS[0]:TODAY;const t=$('#tabs [data-day="'+a+'"]');if(t)$('#tabs').scrollLeft=t.offsetLeft-10}
 function ensureTab(){const t=$('#tabs .tab.on'),s=$('#tabs');if(!t)return;if(t.offsetLeft<s.scrollLeft||t.offsetLeft+t.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollTo({left:t.offsetLeft-10,behavior:'smooth'})}
@@ -269,5 +269,6 @@ async function boot(){const[d,p]=await Promise.all([fetch('data/trips.json',{cac
  const q=P.get('today');TODAY=/^\d{4}-\d{2}-\d{2}$/.test(q||'')?q:dayKey(new Date().toISOString(),TZ);
  day=TODAY<DAYS[0]||TODAY>DAYS[DAYS.length-1]?DAYS[0]:TODAY;
  renderTabs();renderDeck(null);requestAnimationFrame(anchorTabs);loadAll();
+ if(window.TripieWeather)TripieWeather.init({city:CITY,days:()=>DAYS,day:()=>day,today:()=>TODAY,tz:TRIPD.timezone||TZ,fmt:d=>fmtDay(d).long,esc,sheet:openSheet,country:()=>/korea/i.test(TRIPD.destination||'')?'KR':''});
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 boot();

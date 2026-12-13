@@ -120,3 +120,18 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:none}input[ty
 .pkt.sk{pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.05) 70%) 0 0/200% 100%;animation:shim 1.1s linear infinite}
 @keyframes shim{to{background-position:-200% 0}}
 .rm.sw{display:inline-flex;align-items:center;justify-content:center;color:#fff}
+
+/* weather: story segments + one compact pill for the selected day */
+#wxrow{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px 0 0}
+#wxrow #segs{flex:1;min-width:0;padding-right:0}
+#wx{flex:none;max-width:70%;margin-top:3px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:12px;font-weight:700;line-height:1.3;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .2s}
+#wx[hidden]{display:none}#wx:active{background:rgba(255,255,255,.16)}
+.wxp{display:inline-flex;align-items:center;gap:4px;min-width:0}.wxi{font-size:14px;line-height:1}.wxl{color:rgba(255,255,255,.86)}
+.wxc{font-size:10.5px;color:var(--mut);font-weight:800;letter-spacing:.02em}.wxa{color:var(--mut);font-size:11px}
+.wxn{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:13.5px}.wxt{font-variant-numeric:tabular-nums}.wxt .lo,.wxr{color:var(--mut)}.wxr{font-size:11px}.sl{opacity:.45;margin:0 1px}#wx.multi{gap:5px;padding:3px 9px}#wx.multi .wxp{gap:3px}
+#wx.multi .wxl{display:none}
+.wxs h3{margin-bottom:10px}.wxb{margin:0 0 14px}.wxbh{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;margin-bottom:8px}.wxbh .sp{flex:1}.wxbh .wxn{color:#bff0e6;font-size:13px}
+.wxh{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.wxh::-webkit-scrollbar{display:none}
+.wxhh{flex:1 0 40px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.wxhh span{font-size:10.5px;color:var(--mut);font-weight:800}.wxhh i{font-style:normal;font-size:17px;line-height:1.2}.wxhh b{font-size:13px;font-variant-numeric:tabular-nums}.wxhh em{font-style:normal;font-size:10px;color:#8fd3ff;height:13px}
+.wxf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}.wxf .muted{margin:0}.wxf .btn{padding:8px 14px;font-size:13px}
