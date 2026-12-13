@@ -15,7 +15,7 @@ const fmtDay=d=>{const x=new Date(d+'T12:00:00Z');return{w:x.toLocaleDateString(
 const fmtTime=(iso,tz)=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz})+' '+({'Asia/Seoul':'KST','Asia/Singapore':'SGT'}[tz]||'');
 const ago=iso=>{const s=(Date.now()-new Date(iso))/1e3;return s<60?'just now':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const me=()=>localStorage.getItem(NAME)||'';
-let TRIPD=null,PH={},ITEMS=[],ENG=[],DAYS=[],TODAY='',day='',idx=0,CARDS=[],PENDING=0,suppress=false;
+let REV=0,TRIPD=null,PH={},ITEMS=[],ENG=[],DAYS=[],TODAY='',day='',idx=0,CARDS=[],PENDING=0,suppress=false;
 const deck=$('#deck');
 try{ITEMS=JSON.parse(localStorage.getItem('tv2.items')||'[]');ENG=JSON.parse(localStorage.getItem('tv2.eng')||'[]')}catch(e){}
 const persist=()=>{try{localStorage.setItem('tv2.items',JSON.stringify(ITEMS.map(strip)));localStorage.setItem('tv2.eng',JSON.stringify(ENG))}catch(e){}};
@@ -64,6 +64,7 @@ function detailsHTML(c,ph){const it=c.it||{},rows=rowsHTML(c);
  +(it.subtitle?'<p class="dsub">'+esc(it.subtitle)+'</p>':'')+(c.row&&c.row.notes?'<p class="dsub">'+esc(c.row.notes)+'</p>':'')
  +(rows.length?'<div class="rows">'+rows.map(([k,v,m])=>'<div class="r"><span class="k">'+esc(k)+'</span><span class="v">'+(m==='map'?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v)+'">'+esc(v)+'</a>':esc(v))+'</span><button type="button" class="cp" data-copy="'+esc(v)+'">Copy</button></div>').join('')+'</div>':'')
  +((it.links||[]).length||it.address?'<div class="lks">'+(it.links||[]).map(l=>'<a class="chip lk" target="_blank" rel="noopener" href="'+esc(l.url)+'">'+esc(l.label)+' ↗</a>').join('')+(it.address?'<a class="chip lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.address)+'">Map ↗</a>':'')+'</div>':'')
+ +(c.kind==='added'?'<div class="dacts"><button type="button" class="btn pri edb" data-edit>✎ Edit activity</button></div>':'')
  +(it.note?'<p class="dnote">'+esc(it.note)+'</p>':'')+(cr.length||ph.length>1?'<p class="cred" data-cred'+(cr.length?'':' hidden')+'>📷 '+cr.join(' · ')+'</p>':'')+'</div>'}
 function cardHTML(c,i,n){const ph=c.photos.length?c.photos:[PH[CITYPHOTO(day)]].filter(Boolean);
  const sub=c.kind==='added'?(c.row.notes||''):(c.it.subtitle||'');
@@ -236,7 +237,7 @@ function insertSheet(i){const a=CARDS[i-1],b=CARDS[i],f=fmtDay(day),pos=posFor(i
  +pickerHTML()
  +'<div class="fld"><span>Vibe</span><div class="pills">'+Object.entries(CATS).map(([k,[e,l]])=>'<label class="pill"><input type="radio" name="cat" value="'+k+'"'+(k==='sightseeing'?' checked':'')+'><span>'+e+' '+l+'</span></label>').join('')+'</div></div>'
  +'<div class="two"><label class="fld"><span>Time (optional)</span><input name="time" type="time"></label><label class="fld"><span>Your name</span><input name="author" maxlength="40" required autocomplete="given-name" value="'+esc(me())+'"></label></div>'
- +'<label class="fld"><span>Note (optional)</span><input name="notes" maxlength="500" placeholder="Why, cost, booking tip…"></label>'
+ +'<label class="fld"><span>Details (optional)</span><textarea name="notes" maxlength="500" rows="3" placeholder="Why, cost, booking tip…"></textarea></label>'
  +'<div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn pri">＋ Add</button></div></form>',(el,close)=>{
  const form=el.querySelector('form');let pq='',alt='',lastNote=null;
  const pk=photoPicker(el,{getTitle:()=>pq||form.elements.title.value,getAlt:()=>alt,getCat:()=>form.querySelector('input[name=cat]:checked').value,getDay:()=>day});pk.draw();
@@ -255,6 +256,39 @@ function removeCard(c){if(c.kind==='added'){setItem(c.row,'removed');toast('Remo
  if(row)setItem(row,'removed');else{row={id:'tmp-'+Date.now(),trip_id:TRIP,day,position:0,title:null,author:me()||'Family',status:'removed',base_item_id:c.key};ITEMS.push(row);persist();refresh();
   row._p=sb('/tripie_v2_items',{method:'POST',body:JSON.stringify((({id,_p,...o})=>o)(row))}).then(r=>{Object.assign(row,r[0],{status:row.status});persist();if(row.status!=='removed')return sb('/tripie_v2_items?id=eq.'+row.id,{method:'PATCH',body:JSON.stringify({status:row.status})})}).catch(()=>loadAll())}
  toast('Removed “'+c.title+'”',()=>setItem(row,'active'))}
+
+/* ---------- edit an added activity (same form as Add, in Edit mode) ---------- */
+const timeVal=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:''};
+const EDITKEYS=['title','time_label','notes','category','day','position','image_url','image_credit','image_credit_url','images'];
+const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]??null]));
+function editSheet(row){const cur=ownPhotos(row).map(p=>({...p,thumb:p.src})),cat=CATS[row.category]?row.category:'other',tv=timeVal(row.time_label);
+ const legacy=row.time_label&&!tv?row.time_label:'';
+ openSheet('<form id="edf"><h3>Edit activity</h3>'
+ +'<label class="fld"><span>What</span><input name="title" maxlength="160" required value="'+esc(row.title)+'" enterkeyhint="next"></label>'
+ +pickerHTML()
+ +'<div class="fld"><span>Vibe</span><div class="pills">'+Object.entries(CATS).map(([k,[e,l]])=>'<label class="pill"><input type="radio" name="cat" value="'+k+'"'+(k===cat?' checked':'')+'><span>'+e+' '+l+'</span></label>').join('')+'</div></div>'
+ +'<div class="two"><label class="fld"><span>Day</span><select name="day">'+DAYS.map(d=>'<option value="'+d+'"'+(d===row.day?' selected':'')+'>'+esc(fmtDay(d).long)+'</option>').join('')+'</select></label><label class="fld"><span>Time (optional)</span><input name="time" type="time" value="'+esc(tv)+'"></label></div>'
+ +(legacy?'<p class="muted">Current time: '+esc(legacy)+'</p>':'')
+ +'<label class="fld"><span>Details (optional)</span><textarea name="notes" maxlength="500" rows="3" placeholder="Why, cost, booking tip…">'+esc(row.notes||'')+'</textarea></label>'
+ +'<div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn pri">Save</button></div></form>',(el,close)=>{
+ const form=el.querySelector('form'),daySel=form.elements.day;let pq='',touched=false;
+ const pk=photoPicker(el,{getTitle:()=>pq||form.elements.title.value,getCat:()=>form.querySelector('input[name=cat]:checked').value,getDay:()=>daySel.value,initial:cur});pk.draw();
+ form.elements.title.addEventListener('input',()=>{pq='';if(!touched)pk.search(false)});
+ form.addEventListener('change',e=>{if(e.target.name==='cat')pk.redraw()});
+ el.querySelector('.pks').addEventListener('click',()=>{touched=true},true);
+ form.onsubmit=async e=>{e.preventDefault();const fd=new FormData(form),title=String(fd.get('title')||'').trim();if(!title)return;
+  const t=String(fd.get('time')||''),nd=DAYS.includes(fd.get('day'))?fd.get('day'):row.day,moved=nd!==row.day;
+  const before=pick(row,EDITKEYS),fromDay=row.day;
+  const o={title,time_label:t?t+' KST':(legacy&&!t?legacy:null),notes:String(fd.get('notes')||'').trim()||null,category:fd.get('cat')||'other',day:nd,...imgFields(pk.getSel())};
+  if(moved){const others=cardsFor(nd);o.position=others.length?Math.max(...others.map(c=>c.pos))+10:10}
+  close();await saveEdit(row,o,moved?'Moved to '+fmtDay(nd).long:null);
+  toast((moved?'Moved':'Updated')+' “'+title+'”',()=>saveEdit(row,before,null,fromDay))}})}
+async function saveEdit(row,o,msg,landDay){REV++;Object.assign(row,o);persist();
+ const target=landDay||row.day;if(target!==day&&DAYS.includes(target)){day=target;renderTabs();ensureTab()}
+ refresh('u:'+row.id);
+ try{if(row._p)await row._p.catch(()=>{});if(String(row.id).startsWith('tmp-'))throw new Error('unsynced');
+  const r=await sb('/tripie_v2_items?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:JSON.stringify(o)});if(!r||!r.length)throw new Error('no row')}
+ catch(e){toast('Couldn’t save edit — check connection');loadAll()}}
 function refresh(keep){renderTabs();renderDeck(keep===undefined?active().key:keep)}
 
 /* ---------- likes & talk ---------- */
@@ -290,6 +324,7 @@ deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  if(t.closest('[data-copy]')){const b=t.closest('[data-copy]');navigator.clipboard?.writeText(b.dataset.copy).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1400)}).catch(()=>{});return}
  if(t.closest('a'))return;
  if(t.closest('[data-sw]')){const c=CARDS[i];if(c&&c.row)photoSheet(c.row);return}
+ if(t.closest('[data-edit]')){const c=CARDS[i];if(c&&c.row)editSheet(c.row);return}
  if(t.closest('[data-rm]')){const c=CARDS[i];if(c)removeCard(c);return}
  if(t.closest('[data-det]')){card.classList.add('open');return}
  if(t.closest('[data-undet]')){card.classList.remove('open');return}
@@ -309,8 +344,8 @@ let wx=0,wt=0,wlock=false;deck.addEventListener('wheel',e=>{if(Math.abs(e.deltaX
  if(wlock){wx=0;setTimeout(()=>wlock=false,700)}},{passive:true});
 
 /* ---------- sync ---------- */
-async function loadAll(manual){try{const[it,en]=await Promise.all([sb('/tripie_v2_items?trip_id=eq.'+TRIP+'&order=position.asc,created_at.asc&select=*'),sb('/tripie_v2_engagement?trip_id=eq.'+TRIP+'&order=created_at.asc&select=*')]);
- if(PENDING>0)return;const a=JSON.stringify(it)!==JSON.stringify(ITEMS.map(strip)),b=JSON.stringify(en)!==JSON.stringify(ENG);ITEMS=it;ENG=en;persist();
+async function loadAll(manual){const rv=REV;try{const[it,en]=await Promise.all([sb('/tripie_v2_items?trip_id=eq.'+TRIP+'&order=position.asc,created_at.asc&select=*'),sb('/tripie_v2_engagement?trip_id=eq.'+TRIP+'&order=created_at.asc&select=*')]);
+ if(PENDING>0||rv!==REV)return;const a=JSON.stringify(it)!==JSON.stringify(ITEMS.map(strip)),b=JSON.stringify(en)!==JSON.stringify(ENG);ITEMS=it;ENG=en;persist();
  if(a&&!document.querySelector('.card.open'))refresh();else if(b)renderBar();const s=document.querySelector('.sh');if(b&&s&&s._redraw)s._redraw();if(manual)toast('Synced ✓')}catch(e){if(manual)toast('Offline — showing saved data')}}
 addEventListener('focus',()=>loadAll());document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()});addEventListener('online',()=>loadAll());setInterval(()=>{if(!document.hidden)loadAll()},15000);
 
