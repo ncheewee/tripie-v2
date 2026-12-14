@@ -76,7 +76,7 @@
      "subtitle": "Host: The Vibe Gwangan · after 15:00 · self check-in keypad",
      "start": "2026-12-14T15:00:00+09:00",
      "tz": "Asia/Seoul",
-     "address": "부산광역시 수영구 민락수변로 7, 48283",
+     "address": "부산광역시 수영구 민락동 181-86, OK Town 6F (The Vibe Gwangan)",
      "provider": "Airbnb",
      "card": [
       [
@@ -113,7 +113,8 @@
        "label": "Airbnb listing",
        "url": "https://www.airbnb.com.sg/rooms/1257773548212689270"
       }
-     ]
+     ],
+     "mapQuery": "부산광역시 수영구 민락동 181-86"
     },
     {
      "id": "abnb-busan-out",
@@ -122,14 +123,15 @@
      "subtitle": "By 11:00",
      "start": "2026-12-18T11:00:00+09:00",
      "tz": "Asia/Seoul",
-     "address": "부산광역시 수영구 민락수변로 7, 48283",
+     "address": "부산광역시 수영구 민락동 181-86, OK Town 6F (The Vibe Gwangan)",
      "provider": "Airbnb",
      "card": [
       [
        "Check-out",
        "Fri 18 Dec · by 11:00"
       ]
-     ]
+     ],
+     "mapQuery": "부산광역시 수영구 민락동 181-86"
     },
     {
      "id": "ktx036",
