@@ -76,7 +76,7 @@
      "subtitle": "Host: The Vibe Gwangan · after 15:00 · self check-in keypad",
      "start": "2026-12-14T15:00:00+09:00",
      "tz": "Asia/Seoul",
-     "address": "Suyeong-gu, Busan, South Korea",
+     "address": "부산광역시 수영구 민락수변로 7, 48283",
      "provider": "Airbnb",
      "card": [
       [
@@ -122,7 +122,7 @@
      "subtitle": "By 11:00",
      "start": "2026-12-18T11:00:00+09:00",
      "tz": "Asia/Seoul",
-     "address": "Suyeong-gu, Busan, South Korea",
+     "address": "부산광역시 수영구 민락수변로 7, 48283",
      "provider": "Airbnb",
      "card": [
       [
@@ -180,7 +180,8 @@
        "url": "https://www.korail.com"
       }
      ],
-     "note": "Platform shown 15 min before departure. Show the live ticket on korail.com — screenshots aren't accepted."
+     "note": "Platform shown 15 min before departure. Show the live ticket on korail.com — screenshots aren't accepted.",
+     "mapQuery": "부산역"
     },
     {
      "id": "abnb-mangwon-in",

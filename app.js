@@ -27,6 +27,25 @@ async function sb(path,opt={}){PENDING++;try{const r=await fetch(SB+path,{...opt
 let tt;function toast(msg,undo){const t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button">Undo</button>':'');t.classList.add('on');clearTimeout(tt);
  if(undo)t.querySelector('button').onclick=()=>{t.classList.remove('on');undo()};tt=setTimeout(()=>t.classList.remove('on'),undo?8000:2200)}
 
+/* ---------- Naver Map links ----------
+   Tapping an address / map chip opens the Naver Map app: Android via intent:// (Chrome falls back to Naver web via S.browser_fallback_url),
+   iOS via nmap:// with a timed fallback to Naver web, desktop goes straight to Naver web. Google Maps stays as a small secondary chip. */
+const NV_APP='io.github.ncheewee.tripie';
+const nvWeb=q=>'https://map.naver.com/p/search/'+encodeURIComponent(q);
+const UA=navigator.userAgent||'';
+const NV_OS=/Android/i.test(UA)?'android':(/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))?'ios':'web';
+const nvApp=q=>'nmap://search?query='+encodeURIComponent(q)+'&appname='+NV_APP;
+function nvHref(q){if(NV_OS==='android')return 'intent://search?query='+encodeURIComponent(q)+'&appname='+NV_APP+'#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url='+encodeURIComponent(nvWeb(q))+';end';
+ if(NV_OS==='ios')return nvApp(q);return nvWeb(q)}
+const gHref=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const nvLink=(q,cls,label)=>'<a'+(cls?' class="'+cls+'"':'')+' data-nv="'+esc(q)+'" href="'+esc(nvHref(q))+'"'+(NV_OS==='web'?' target="_blank" rel="noopener"':'')+'>'+label+'</a>';
+/* added activities: notes end with "· Korean name · area" — use the Korean name as the Naver query */
+function koPlace(notes){const p=String(notes||'').split(' · ').map(x=>x.trim()).filter(Boolean);if(p.length<3)return '';const ko=p[p.length-2];return /[\uac00-\ud7a3]/.test(ko)?ko:''}
+function openNaver(q){if(NV_OS!=='ios')return;const t0=Date.now();let left=false;const mark=()=>{left=true};
+ document.addEventListener('visibilitychange',mark,{once:true});addEventListener('pagehide',mark,{once:true});
+ setTimeout(()=>{document.removeEventListener('visibilitychange',mark);removeEventListener('pagehide',mark);
+  if(!left&&!document.hidden&&Date.now()-t0<2600)location.href=nvWeb(q)},1600)}
+
 /* ---------- cards ---------- */
 function photosOf(it){if(it.photos&&it.photos.length)return it.photos;if(it.id==='car-return'){const p=TRIPD.items.find(x=>x.id==='car-pickup');if(p&&p.photos)return p.photos}
  const f=FALLBACK[it.id];return f&&PH[f]?[PH[f]]:[]}
@@ -57,13 +76,15 @@ function ensureTab(){const t=$('#tabs .tab.on'),s=$('#tabs');if(!t)return;if(t.o
 const slot=(i,a,b)=>'<div class="slot"><button type="button" class="plus" data-ins="'+i+'" aria-label="Add an activity '+(a&&b?'between '+esc(a.title)+' and '+esc(b.title):a?'after '+esc(a.title):b?'before '+esc(b.title):'on this day')+'">＋</button></div>';
 function rowsHTML(c){if(c.kind==='added'){const r=c.row;return[['When',r.time_label||'Any time'],['Vibe',(CATS[r.category]||CATS.other).join(' ')],['Added by',r.author],['Added',ago(r.created_at||new Date().toISOString())]]}
  const it=c.it,rows=[...(it.card||[])];if(it.address)rows.push(['Address',it.address,'map']);return rows}
+const mapQ=c=>c.kind==='added'?koPlace(c.row&&c.row.notes):((c.it&&(c.it.mapQuery||c.it.address))||'');
+const mapLinksHTML=(q,links)=>'<div class="lks">'+(links||[]).map(l=>'<a class="chip lk" target="_blank" rel="noopener" href="'+esc(l.url)+'">'+esc(l.label)+' ↗</a>').join('')+nvLink(q,'chip lk','Naver Map ↗')+'<a class="chip lk sec" target="_blank" rel="noopener" href="'+esc(gHref(q))+'">Google ↗</a></div>';
 const credLink=p=>p.creditUrl?'<a target="_blank" rel="noopener" href="'+esc(p.creditUrl)+'">'+esc(p.credit)+'</a>':esc(p.credit);
 function detailsHTML(c,ph){const it=c.it||{},rows=rowsHTML(c);
  const cr=[...new Map((ph.length>1?ph.slice(0,1):ph).filter(p=>p.credit).map(p=>[p.credit,p])).values()].map(credLink);
  return '<div class="dp" role="dialog" aria-label="Details: '+esc(c.title)+'"><div class="dg" aria-hidden="true"></div><div class="dph"><b>'+esc(c.title)+'</b><button type="button" class="x" data-undet aria-label="Close details">✕</button></div>'
  +(it.subtitle?'<p class="dsub">'+esc(it.subtitle)+'</p>':'')+(c.row&&c.row.notes?'<p class="dsub">'+esc(c.row.notes)+'</p>':'')
- +(rows.length?'<div class="rows">'+rows.map(([k,v,m])=>'<div class="r"><span class="k">'+esc(k)+'</span><span class="v">'+(m==='map'?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v)+'">'+esc(v)+'</a>':esc(v))+'</span><button type="button" class="cp" data-copy="'+esc(v)+'">Copy</button></div>').join('')+'</div>':'')
- +((it.links||[]).length||it.address?'<div class="lks">'+(it.links||[]).map(l=>'<a class="chip lk" target="_blank" rel="noopener" href="'+esc(l.url)+'">'+esc(l.label)+' ↗</a>').join('')+(it.address?'<a class="chip lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.address)+'">Map ↗</a>':'')+'</div>':'')
+ +(rows.length?'<div class="rows">'+rows.map(([k,v,m])=>'<div class="r"><span class="k">'+esc(k)+'</span><span class="v">'+(m==='map'?nvLink(it.mapQuery||v,'',esc(v)):esc(v))+'</span><button type="button" class="cp" data-copy="'+esc(v)+'">Copy</button></div>').join('')+'</div>':'')
+ +(mapQ(c)?mapLinksHTML(mapQ(c),it.links):((it.links||[]).length?'<div class="lks">'+(it.links||[]).map(l=>'<a class="chip lk" target="_blank" rel="noopener" href="'+esc(l.url)+'">'+esc(l.label)+' ↗</a>').join('')+'</div>':''))
  +(c.kind==='added'?'<div class="dacts"><button type="button" class="btn pri edb" data-edit>✎ Edit activity</button></div>':'')
  +(it.note?'<p class="dnote">'+esc(it.note)+'</p>':'')+(cr.length||ph.length>1?'<p class="cred" data-cred'+(cr.length?'':' hidden')+'>📷 '+cr.join(' · ')+'</p>':'')+'</div>'}
 function cardHTML(c,i,n){const ph=c.photos.length?c.photos:[PH[CITYPHOTO(day)]].filter(Boolean);
@@ -318,6 +339,7 @@ function showPhoto(card,imgs,nx){imgs.forEach((x,j)=>x.classList.toggle('on',j==
  const im=imgs[nx],cr=card.querySelector('[data-cred]');if(cr&&im){const c=im.dataset.cr||'';cr.hidden=!c;cr.innerHTML=c?'📷 '+credLink({credit:c,creditUrl:im.dataset.cu||''}):''}}
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-day]');if(!t||t.dataset.day===day)return;showDay(DAYS.indexOf(t.dataset.day),'first')});
 deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
+ const nv=t.closest('a[data-nv]');if(nv){openNaver(nv.dataset.nv);return}
  const ins=t.closest('[data-ins]');if(ins)return insertSheet(+ins.dataset.ins);
  const card=t.closest('.card');if(!card)return;const i=+card.dataset.i;
  if(i!==idx&&!card.classList.contains('open')){go(i);return}
