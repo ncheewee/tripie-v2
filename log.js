@@ -1,6 +1,7 @@
 'use strict';
-/* Tripie v2 trip log: completed trips as a day-by-day record, plus passcode-protected expenses.
-   Expenses live only in data/expenses.enc.json (PBKDF2-SHA256 + AES-GCM, same scheme and passcode as Tripie's private details). */
+/* Tripie v2 trip log: completed trips as full-screen, Stories-style activities, plus passcode-protected expenses.
+   Expenses live only in data/expenses.enc.json (PBKDF2-SHA256 + AES-GCM, same scheme and passcode as Tripie's private details).
+   Taxi rides are left out of the log; trains, flights and other significant journeys are stories of their own. */
 (() => {
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EV = { confirmed: ['✓', 'Confirmed'], inferred: ['≈', 'From transactions'], uncertain: ['?', 'Maybe'] };
@@ -21,40 +22,100 @@ async function loadLog() {
 
 /* ---------- overlay ---------- */
 let root = null;
-function open(html) {
+function open(html, cls) {
   close();
-  root = document.createElement('div'); root.className = 'lg'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
-  root.innerHTML = '<div class="lg-in">' + html + '</div>';
+  root = document.createElement('div'); root.className = 'lg' + (cls ? ' ' + cls : ''); root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
+  root.innerHTML = html;
   document.body.appendChild(root); document.body.classList.add('lg-open');
-  root.querySelector('.lg-in').scrollTop = 0;
 }
-function close() { if (root) root.remove(); root = null; document.body.classList.remove('lg-open'); }
+function close() { if (root) root.remove(); root = null; document.body.classList.remove('lg-open'); S = null; }
 
 function listHTML() {
   const trips = [...(LOG.trips || [])].sort((a, b) => String(b.start).localeCompare(String(a.start)));
-  return '<header class="lg-h"><div><div class="lg-k">Tripie log</div><h2>Our trips ✈️</h2></div><button type="button" class="lg-x" data-lg-close aria-label="Close trip log">✕</button></header>'
+  return '<div class="lg-in"><header class="lg-h"><div><div class="lg-k">Tripie log</div><h2>Our trips ✈️</h2></div><button type="button" class="lg-x" data-lg-close aria-label="Close trip log">✕</button></header>'
     + '<p class="lg-sub">Completed trips, kept as a log of what we actually did.</p>'
     + '<div class="lg-list">' + trips.map(t => '<button type="button" class="lg-trip" data-lg-trip="' + E(t.id) + '">'
       + '<span class="lg-emoji">' + E(t.emoji || '🧳') + '</span><span class="lg-tt"><b>' + E(t.title) + '</b><span>' + E(fmtRange(t)) + ' · ' + E(t.destination || '') + '</span></span>'
-      + '<span class="lg-badge">' + E(t.status === 'completed' ? 'Logged' : t.status || '') + '</span><span class="lg-go">›</span></button>').join('') + '</div>';
+      + '<span class="lg-badge">' + E(t.status === 'completed' ? 'Logged' : t.status || '') + '</span><span class="lg-go">›</span></button>').join('') + '</div></div>';
 }
 
-function tripHTML(t) {
-  const days = t.days || [];
-  return '<header class="lg-h"><button type="button" class="lg-back" data-lg-list aria-label="All trips">‹ Trips</button><button type="button" class="lg-x" data-lg-close aria-label="Close trip log">✕</button></header>'
-    + '<div class="lg-hero"><div class="lg-k">' + E(fmtRange(t)) + ' · ' + E(t.destination || '') + '</div><h2>' + E(t.emoji || '') + ' ' + E(t.title) + '</h2>'
-    + (t.summary ? '<p class="lg-sub">' + E(t.summary) + '</p>' : '') + '</div>'
-    + '<div class="lg-exp" id="lg-exp">' + expLockedHTML(t) + '</div>'
-    + '<nav class="lg-days" aria-label="Days">' + days.map((d, i) => '<a href="#lgd-' + i + '">' + E(fmtD(d.date).replace(/^\w+ /, '')) + '</a>').join('') + '</nav>'
-    + days.map((d, i) => '<section class="lg-day" id="lgd-' + i + '"><h3><span>' + E(fmtD(d.date)) + '</span><em>' + E(d.place || '') + '</em></h3>'
-      + '<ol>' + (d.items || []).map(it => { const ev = EV[it.evidence] || EV.inferred; const src = photoSrc(it.photo);
-        return '<li class="lg-it ev-' + E(it.evidence || 'inferred') + '">' + (src ? '<img src="' + E(src) + '" alt="" loading="lazy">' : '<span class="lg-ph"></span>')
-          + '<div class="lg-tx"><div class="lg-time">' + E(it.time || '') + '</div><b>' + E(it.title) + '</b>' + (it.note ? '<p>' + E(it.note) + '</p>' : '')
-          + (it.evidence !== 'confirmed' ? '<span class="lg-ev" title="' + E(ev[1]) + '">' + ev[0] + ' ' + E(ev[1]) + '</span>' : '') + '</div></li>' }).join('')
-      + '</ol></section>').join('')
-    + ((t.plannedNotSeen || []).length ? '<section class="lg-day lg-plan"><h3><span>Planned, no record found</span></h3><p class="lg-sub">These were in the plan, but nothing found shows whether we did them.</p><ul>' + t.plannedNotSeen.map(x => '<li>' + E(x) + '</li>').join('') + '</ul></section>' : '')
-    + '<p class="lg-legend"><span>✓ Confirmed</span><span>≈ From transactions</span><span>? Maybe</span></p>';
+/* ---------- stories ---------- */
+let S = null; // { t, slides, i, p }
+function buildSlides(t) {
+  const slides = [{ type: 'cover' }];
+  (t.days || []).forEach((d, di) => {
+    (d.items || []).forEach(it => {
+      if (it.kind === 'commute' && it.mode === 'taxi') return; // taxi rides are not shown
+      slides.push({ type: 'act', d, di, it });
+    });
+  });
+  if ((t.plannedNotSeen || []).length) slides.push({ type: 'plan' });
+  // position within day, for progress bars
+  const byDay = {};
+  slides.forEach(s => { if (s.type === 'act') (byDay[s.di] ||= []).push(s) });
+  Object.values(byDay).forEach(list => list.forEach((s, k) => { s.k = k; s.n = list.length }));
+  return slides;
 }
+const photosOf = it => (it.photos && it.photos.length ? it.photos : (it.photo ? [it.photo] : []));
+
+function storyHTML() {
+  const t = S.t, s = S.slides[S.i];
+  const days = t.days || [];
+  let bars = '', head = '', body = '';
+  if (s.type === 'cover') {
+    const cover = photoSrc(((days[1] || days[0] || {}).items || []).map(x => x.photo).find(p => p && String(p).startsWith('fam-'))) || '';
+    body = '<div class="st-bg" style="background-image:url(\'' + E(cover) + '\')"></div><img class="st-img cover" src="' + E(cover) + '" alt="">'
+      + '<div class="st-shade"></div>'
+      + '<div class="st-cover"><div class="lg-k">' + E(fmtRange(t)) + ' · ' + E(t.destination || '') + '</div><h2>' + E(t.emoji || '') + ' ' + E(t.title) + '</h2>'
+      + (t.summary ? '<p>' + E(t.summary) + '</p>' : '')
+      + '<div class="lg-exp" id="lg-exp">' + expLockedHTML(t) + '</div>'
+      + '<div class="st-days">' + days.map((d, i) => '<button type="button" data-st-day="' + i + '">' + E(fmtD(d.date).replace(/^\w+ /, '')) + '</button>').join('') + '</div>'
+      + '<div class="st-hint">Tap or swipe to start ›</div></div>';
+  } else if (s.type === 'plan') {
+    body = '<div class="st-shade full"></div><div class="st-cover"><div class="lg-k">Planned, no record found</div><h2>Maybe?</h2><p>These were in the plan, but nothing found shows whether we did them.</p><ul class="st-plan">' + t.plannedNotSeen.map(x => '<li>' + E(x) + '</li>').join('') + '</ul></div>';
+  } else {
+    const it = s.it, pics = photosOf(it), src = photoSrc(pics[S.p]);
+    const ev = EV[it.evidence] || EV.inferred;
+    bars = '<div class="st-bars" aria-hidden="true">' + Array.from({ length: s.n }, (_, k) => {
+      let w = k < s.k ? 100 : 0;
+      if (k === s.k) w = ((S.p + 1) / Math.max(1, pics.length)) * 100;
+      return '<span><i style="width:' + w + '%"></i></span>';
+    }).join('') + '</div>';
+    head = '<div class="st-day"><b>' + E(fmtD(s.d.date)) + '</b><span>' + E(s.d.place || '') + '</span></div>';
+    body = (src ? '<div class="st-bg" style="background-image:url(\'' + E(src) + '\')"></div><img class="st-img" src="' + E(src) + '" alt="">' : '<div class="st-bg none"></div>')
+      + '<div class="st-shade"></div>'
+      + (pics.length > 1 ? '<div class="st-dots" aria-label="Photo ' + (S.p + 1) + ' of ' + pics.length + '">' + pics.map((_, k) => '<i class="' + (k === S.p ? 'on' : '') + '"></i>').join('') + '</div>' : '')
+      + '<div class="st-cap">'
+      + '<div class="st-time">' + E(it.time || '') + '</div><h3>' + E(it.title) + '</h3>'
+      + (it.note ? '<p>' + E(it.note) + '</p>' : '')
+      + (it.evidence && it.evidence !== 'confirmed' ? '<span class="lg-ev">' + ev[0] + ' ' + E(ev[1]) + '</span>' : '') + '</div>';
+  }
+  const top = '<div class="st-top">' + bars + '<div class="st-hd">' + (s.type === 'cover' ? '<span></span>' : '<button type="button" class="st-btn" data-st-cover aria-label="Trip overview">‹</button>')
+    + head + '<button type="button" class="st-btn" data-lg-close aria-label="Close trip log">✕</button></div></div>';
+  return top + '<div class="st-stage">' + body + '</div><button type="button" class="st-tap prev" data-st-prev aria-label="Previous"></button><button type="button" class="st-tap next" data-st-next aria-label="Next"></button>';
+}
+function render() {
+  if (!root || !S) return;
+  root.innerHTML = storyHTML();
+  // preload neighbours
+  [S.i + 1, S.i - 1].forEach(j => { const s = S.slides[j]; if (s && s.type === 'act') photosOf(s.it).forEach(p => { const im = new Image(); im.src = photoSrc(p) }) });
+  if (S.i === 0) {
+    let pw = null, want = false; try { pw = localStorage.getItem(PASS); want = localStorage.getItem(OPEN) === '1' } catch (_) {}
+    if (pw && want) showExpenses(pw);
+  }
+}
+function next() {
+  if (!S) return;
+  const s = S.slides[S.i];
+  if (s.type === 'act' && S.p < photosOf(s.it).length - 1) { S.p++; return render() }
+  if (S.i < S.slides.length - 1) { S.i++; S.p = 0; render() }
+}
+function prev() {
+  if (!S) return;
+  if (S.p > 0) { S.p--; return render() }
+  if (S.i > 0) { S.i--; const s = S.slides[S.i]; S.p = s.type === 'act' ? Math.max(0, photosOf(s.it).length - 1) : 0; render() }
+}
+function goDay(di) { const j = S.slides.findIndex(s => s.type === 'act' && s.di === di); if (j >= 0) { S.i = j; S.p = 0; render() } }
 
 /* ---------- expenses (encrypted) ---------- */
 function expLockedHTML(t) {
@@ -96,12 +157,12 @@ function askPass() {
 }
 
 /* ---------- navigation ---------- */
-async function showList() { await loadLog(); cur = null; open(listHTML()) }
+async function showList() { await loadLog(); cur = null; S = null; open(listHTML()) }
 async function showTrip(id) {
   await loadLog(); cur = (LOG.trips || []).find(t => t.id === id); if (!cur) return showList();
-  open(tripHTML(cur));
-  let pw = null, want = false; try { pw = localStorage.getItem(PASS); want = localStorage.getItem(OPEN) === '1' } catch (_) {}
-  if (pw && want) showExpenses(pw);
+  open('', 'st');
+  S = { t: cur, slides: buildSlides(cur), i: 0, p: 0 };
+  render();
 }
 document.addEventListener('click', e => {
   const t = e.target;
@@ -112,9 +173,31 @@ document.addEventListener('click', e => {
   const tr = t.closest('[data-lg-trip]'); if (tr) return showTrip(tr.dataset.lgTrip);
   if (t.closest('[data-lg-unlock]')) return askPass();
   if (t.closest('[data-lg-hide]')) { EXP = null; try { localStorage.removeItem(OPEN) } catch (_) {} const box = root.querySelector('#lg-exp'); if (box && cur) box.innerHTML = expLockedHTML(cur); return }
-  const a = t.closest('.lg-days a'); if (a) { e.preventDefault(); const s = root.querySelector(a.getAttribute('href')); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  if (!S || swiped) return;
+  if (t.closest('[data-st-cover]')) { S.i = 0; S.p = 0; return render() }
+  const dd = t.closest('[data-st-day]'); if (dd) return goDay(+dd.dataset.stDay);
+  if (t.closest('[data-st-prev]')) return prev();
+  if (t.closest('[data-st-next]')) return next();
+  if (t.closest('.lg-lock, .lg-expc, button, a')) return;
 });
-addEventListener('keydown', e => { if (e.key === 'Escape' && root && !document.querySelector('.lg-ask')) { e.stopImmediatePropagation(); close() } }, true);
+addEventListener('keydown', e => {
+  if (!root) return;
+  if (e.key === 'Escape' && !document.querySelector('.lg-ask')) { e.stopImmediatePropagation(); close(); return }
+  if (!S || document.querySelector('.lg-ask')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next() }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev() }
+}, true);
+
+/* swipe */
+let sx = 0, sy = 0, swiped = false, tracking = false;
+document.addEventListener('pointerdown', e => { if (!S || !root || !root.contains(e.target) || e.target.closest('.lg-exp, .st-days, button.lg-lock')) return; sx = e.clientX; sy = e.clientY; tracking = true; swiped = false }, true);
+document.addEventListener('pointerup', e => {
+  if (!tracking || !S) return; tracking = false;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = true; dx < 0 ? next() : prev(); setTimeout(() => { swiped = false }, 350) }
+  else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) { swiped = true; close(); setTimeout(() => { swiped = false }, 350) }
+}, true);
+document.addEventListener('pointercancel', () => { tracking = false }, true);
 
 function addButton() {
   if (document.getElementById('logbtn')) return;
