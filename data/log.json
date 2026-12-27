@@ -1,0 +1,484 @@
+{
+ "version": 1,
+ "trips": [
+  {
+   "id": "korea-dec-2026",
+   "title": "Korea, Dec 2026",
+   "emoji": "🇰🇷",
+   "destination": "Busan · Seoul · High1",
+   "start": "2026-12-13",
+   "end": "2026-12-27",
+   "status": "completed",
+   "summary": "What we actually did, rebuilt from bookings, Uber receipts and card transactions. Faded “maybe” items are inferred or unconfirmed.",
+   "days": [
+    {
+     "date": "2026-12-13",
+     "place": "Singapore → Busan",
+     "items": [
+      {
+       "time": "23:25 SGT",
+       "title": "SQ 616 · Singapore → Busan",
+       "note": "Overnight flight from Changi T2",
+       "evidence": "confirmed",
+       "photo": "sq616"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-14",
+     "place": "Busan · Gwangalli",
+     "items": [
+      {
+       "time": "06:45",
+       "title": "Arrived Busan Gimhae",
+       "evidence": "confirmed",
+       "photo": "haeundae"
+      },
+      {
+       "time": "08:39",
+       "title": "Brunch at Famous Benny",
+       "evidence": "inferred",
+       "photo": "food"
+      },
+      {
+       "time": "Afternoon",
+       "title": "Around Gwangalli beach",
+       "note": "Photo spot and cafes by the beach",
+       "evidence": "inferred",
+       "photo": "gwangalli-dinner"
+      },
+      {
+       "time": "15:00",
+       "title": "Checked in · Gwangalli ocean-view villa",
+       "note": "The Vibe Gwangan",
+       "evidence": "confirmed",
+       "photo": "busan-villa-1"
+      },
+      {
+       "time": "Evening",
+       "title": "Salt bread and snacks near the villa",
+       "note": "Jayeondo salt bread, CU Millak",
+       "evidence": "inferred",
+       "photo": "food"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-15",
+     "place": "Busan",
+     "items": [
+      {
+       "time": "09:57",
+       "title": "Taxi to Gamcheon Culture Village",
+       "note": "Arrived 10:30",
+       "evidence": "confirmed",
+       "photo": "cafe"
+      },
+      {
+       "time": "Late morning",
+       "title": "Cafes and bakery around Gamcheon",
+       "evidence": "inferred",
+       "photo": "cafe"
+      },
+      {
+       "time": "12:46",
+       "title": "Taxi to Huinnyeoul Culture Village",
+       "note": "Arrived 12:59",
+       "evidence": "confirmed",
+       "photo": "huinnyeoul"
+      },
+      {
+       "time": "14:54",
+       "title": "Taxi to Haeundae",
+       "note": "Arrived 15:26",
+       "evidence": "confirmed",
+       "photo": "haeundae"
+      },
+      {
+       "time": "16:00",
+       "title": "Haeundae Blueline Park Sky Capsule",
+       "note": "Booked 16:00–16:30 slot; no record found either way",
+       "evidence": "uncertain",
+       "photo": "haeundae"
+      },
+      {
+       "time": "Evening",
+       "title": "Cheongsapo by the sea",
+       "note": "Taxi back from Cheongsapo at 19:00",
+       "evidence": "confirmed",
+       "photo": "yeonhwari"
+      },
+      {
+       "time": "Night",
+       "title": "Snacks and milk tea in Millak / Gwangalli",
+       "evidence": "inferred",
+       "photo": "food"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-16",
+     "place": "Busan · Seomyeon",
+     "items": [
+      {
+       "time": "10:09",
+       "title": "Brunch at Working Holiday, Gwangalli",
+       "evidence": "inferred",
+       "photo": "cafe"
+      },
+      {
+       "time": "11:47",
+       "title": "Taxi to Seomyeon",
+       "note": "Arrived 12:07",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      },
+      {
+       "time": "16:24",
+       "title": "ZZANG arcade",
+       "evidence": "inferred",
+       "photo": "shopping"
+      },
+      {
+       "time": "21:20",
+       "title": "🎬 Avengers: Doomsday",
+       "note": "Opening day in Korea · likely CGV Seomyeon",
+       "evidence": "inferred",
+       "photo": "winter"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-17",
+     "place": "Busan · Gijang",
+     "items": [
+      {
+       "time": "10:16",
+       "title": "Taxi to Lotte World Adventure Busan",
+       "note": "Arrived 10:36",
+       "evidence": "confirmed",
+       "photo": "lotte-world-adventure-busan"
+      },
+      {
+       "time": "Day",
+       "title": "Lotte World Adventure Busan",
+       "note": "Klook day pass for 17 Dec",
+       "evidence": "confirmed",
+       "photo": "lotte-world-adventure-busan"
+      },
+      {
+       "time": "15:05",
+       "title": "Skyline Luge Busan",
+       "note": "Klook luge passes for 17 Dec",
+       "evidence": "confirmed",
+       "photo": "skyline-luge"
+      },
+      {
+       "time": "17:15",
+       "title": "Haeundae · Standard Bread",
+       "evidence": "inferred",
+       "photo": "haeundae"
+      },
+      {
+       "time": "18:30",
+       "title": "Back to Gwangalli",
+       "evidence": "confirmed",
+       "photo": "gwangalli-dinner"
+      },
+      {
+       "time": "20:20",
+       "title": "Seafood dinner at Haepung",
+       "note": "Probably the shared seafood dinner",
+       "evidence": "inferred",
+       "photo": "gwangalli-dinner"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-18",
+     "place": "Busan → Seoul",
+     "items": [
+      {
+       "time": "09:28",
+       "title": "Breakfast at Rapo bakery, Gwangalli",
+       "evidence": "inferred",
+       "photo": "cafe"
+      },
+      {
+       "time": "11:00",
+       "title": "Checked out · Gwangalli villa",
+       "evidence": "confirmed",
+       "photo": "busan-villa-2"
+      },
+      {
+       "time": "12:34",
+       "title": "KTX · Busan → Seoul",
+       "note": "Arrived Seoul Station 15:00",
+       "evidence": "inferred",
+       "photo": "ktx-cheongryong"
+      },
+      {
+       "time": "16:12",
+       "title": "Checked in · Mangwon suite, Mapo",
+       "evidence": "confirmed",
+       "photo": "mangwon-suite-1"
+      },
+      {
+       "time": "17:08",
+       "title": "Hongdae evening",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      },
+      {
+       "time": "19:28",
+       "title": "Dinner · galbi",
+       "evidence": "inferred",
+       "photo": "food"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-19",
+     "place": "Seoul · Seongsu & Gangnam",
+     "items": [
+      {
+       "time": "08:55",
+       "title": "Taxi to Seongsu",
+       "note": "Arrived 09:32",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      },
+      {
+       "time": "Day",
+       "title": "Seongsu cafes and bakeries",
+       "note": "Standard Bread Seongsu, Le Alaska",
+       "evidence": "inferred",
+       "photo": "cafe"
+      },
+      {
+       "time": "17:40",
+       "title": "Seoul Forest → Gangnam (Samseong / COEX area)",
+       "evidence": "confirmed",
+       "photo": "shopping"
+      },
+      {
+       "time": "19:33",
+       "title": "Dinner · dakgalbi",
+       "evidence": "inferred",
+       "photo": "food"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-20",
+     "place": "Seoul · Ikseon-dong",
+     "items": [
+      {
+       "time": "Morning",
+       "title": "Mangwon snacks",
+       "evidence": "inferred",
+       "photo": "food"
+      },
+      {
+       "time": "12:51",
+       "title": "Taxi to Ikseon-dong",
+       "note": "Arrived 13:22",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      },
+      {
+       "time": "Afternoon",
+       "title": "Ikseon-dong & Insadong",
+       "note": "Ikseon Shooting Club, cafes",
+       "evidence": "inferred",
+       "photo": "cafe"
+      },
+      {
+       "time": "17:44",
+       "title": "Picked up the rental car · Santa Fe",
+       "note": "Mobilicar, Seosomun",
+       "evidence": "confirmed",
+       "photo": "santafe-1"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-21",
+     "place": "Seoul → High1",
+     "items": [
+      {
+       "time": "Morning",
+       "title": "Clover bakery",
+       "evidence": "inferred",
+       "photo": "cafe"
+      },
+      {
+       "time": "Day",
+       "title": "Drove Seoul → High1 Resort",
+       "evidence": "inferred",
+       "photo": "santafe-2"
+      },
+      {
+       "time": "Evening",
+       "title": "Checked in · High1 Resort",
+       "evidence": "inferred",
+       "photo": "high1-1"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-22",
+     "place": "High1",
+     "items": [
+      {
+       "time": "Day",
+       "title": "⛷️ Ski day at High1",
+       "evidence": "inferred",
+       "photo": "ski"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-23",
+     "place": "High1",
+     "items": [
+      {
+       "time": "Day",
+       "title": "⛷️ Ski day at High1",
+       "evidence": "inferred",
+       "photo": "ski"
+      },
+      {
+       "time": "13:46",
+       "title": "Lunch at the valley cafeteria",
+       "evidence": "inferred",
+       "photo": "food"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-24",
+     "place": "High1 → Seoul",
+     "items": [
+      {
+       "time": "Day",
+       "title": "Drove High1 → Seoul, returned the car",
+       "evidence": "inferred",
+       "photo": "santafe-3"
+      },
+      {
+       "time": "19:15",
+       "title": "Dinner · dakgalbi",
+       "evidence": "inferred",
+       "photo": "food"
+      },
+      {
+       "time": "21:37",
+       "title": "Checked in · Jongno residence near Gyeongbokgung",
+       "evidence": "confirmed",
+       "photo": "jongno-2br-1"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-25",
+     "place": "Seoul · Myeongdong",
+     "items": [
+      {
+       "time": "Afternoon",
+       "title": "Gyedong → National Theater of Korea area",
+       "note": "Taxi 14:56–15:26",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      },
+      {
+       "time": "20:00",
+       "title": "NANTA Show, Myeongdong",
+       "note": "Booked for 25 Dec 20:00, 4 people",
+       "evidence": "confirmed",
+       "photo": "winter"
+      },
+      {
+       "time": "23:00",
+       "title": "Taxi back from Myeongdong",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-26",
+     "place": "Seoul · Insadong & Hongdae",
+     "items": [
+      {
+       "time": "11:32",
+       "title": "Insadong",
+       "evidence": "confirmed",
+       "photo": "shopping"
+      },
+      {
+       "time": "12:41",
+       "title": "Hongdae",
+       "note": "Lunch, Olive Young, dakgalbi",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      },
+      {
+       "time": "18:35",
+       "title": "🎬 Dune: Part Three",
+       "note": "CGV concessions at 18:39",
+       "evidence": "confirmed",
+       "photo": "winter"
+      },
+      {
+       "time": "21:49",
+       "title": "Dinner at Tosokchon",
+       "note": "Samgyetang",
+       "evidence": "inferred",
+       "photo": "food"
+      },
+      {
+       "time": "22:40",
+       "title": "Taxi back from Myeongdong",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-27",
+     "place": "Seoul → Singapore",
+     "items": [
+      {
+       "time": "09:53",
+       "title": "Gwangjang Market",
+       "note": "Market food, bingsu, arcade",
+       "evidence": "confirmed",
+       "photo": "food"
+      },
+      {
+       "time": "13:00",
+       "title": "Private transfer to Incheon Airport",
+       "note": "Booked pickup from the Jongno residence",
+       "evidence": "confirmed",
+       "photo": "seoul"
+      },
+      {
+       "time": "16:55",
+       "title": "SQ 601 · Seoul Incheon → Singapore",
+       "evidence": "confirmed",
+       "photo": "sq601"
+      }
+     ]
+    }
+   ],
+   "plannedNotSeen": [
+    "14 Dec · Drop luggage (11:00)",
+    "14 Dec · Jagalchi Market seafood dinner",
+    "15 Dec · Lunch in Nampo",
+    "15 Dec · Miffy Store Busan",
+    "17 Dec · ARTE Museum (rain fallback)"
+   ]
+  }
+ ]
+}
