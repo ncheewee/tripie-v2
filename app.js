@@ -378,6 +378,8 @@ async function boot(){const[d,p]=await Promise.all([fetch('data/trips.json',{cac
  const q=P.get('today');TODAY=/^\d{4}-\d{2}-\d{2}$/.test(q||'')?q:dayKey(new Date().toISOString(),TZ);
  day=TODAY<DAYS[0]||TODAY>DAYS[DAYS.length-1]?DAYS[0]:TODAY;
  renderTabs();renderDeck(null);requestAnimationFrame(anchorTabs);loadAll();
+ window.TripieApp={day:()=>day,over:()=>!!DAYS.length&&TODAY>DAYS[DAYS.length-1],trip:()=>TRIP};
+ if(window.TripieApp.over()&&window.TripieLog)TripieLog.showTrip(TRIP);
  if(window.TripieWeather)TripieWeather.init({city:CITY,days:()=>DAYS,day:()=>day,today:()=>TODAY,tz:TRIPD.timezone||TZ,fmt:d=>fmtDay(d).long,esc,sheet:openSheet,country:()=>/korea/i.test(TRIPD.destination||'')?'KR':''});
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 boot();
