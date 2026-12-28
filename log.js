@@ -159,11 +159,17 @@ async function decryptExpenses(pass) {
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(e.salt), iterations: e.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct))));
 }
+let boundTrip = null;
+function expenseHTML() {
+  if (!EXP) return expLockedHTML();
+  const id = boundTrip || (cur && cur.id);
+  const x = id && EXP.trips && EXP.trips[id];
+  return x ? expHTML(x) : '<p class="lg-sub">No expenses logged for this trip yet.</p>';
+}
+function paintExpenseBoxes() { document.querySelectorAll('#spent, #lg-exp').forEach(box => { box.innerHTML = expenseHTML() }) }
 async function showExpenses(pass) {
   try { EXP = EXP || await decryptExpenses(pass); } catch (e) { return false }
-  const x = cur && EXP.trips && EXP.trips[cur.id], box = root && root.querySelector('#lg-exp');
-  if (!box) return true;
-  box.innerHTML = x ? expHTML(x) : '<p class="lg-sub">No expenses logged for this trip yet.</p>';
+  paintExpenseBoxes();
   return true;
 }
 function askPass() {
@@ -195,18 +201,12 @@ async function showTrip(id, opt) {
 }
 document.addEventListener('click', e => {
   const t = e.target;
-  if (t.closest('#logbtn')) {
-    e.preventDefault();
-    const app = window.TripieApp;
-    if (app && app.over()) return showTrip(app.trip(), { day: app.day() });
-    return showList();
-  }
+  if (t.closest('[data-lg-unlock]')) return askPass();
+  if (t.closest('[data-lg-hide]')) { EXP = null; try { localStorage.removeItem(OPEN) } catch (_) {} paintExpenseBoxes(); return }
   if (!root) return;
   if (t.closest('[data-lg-close]')) return close();
   if (t.closest('[data-lg-list]')) return showList();
   const tr = t.closest('[data-lg-trip]'); if (tr) return showTrip(tr.dataset.lgTrip);
-  if (t.closest('[data-lg-unlock]')) return askPass();
-  if (t.closest('[data-lg-hide]')) { EXP = null; try { localStorage.removeItem(OPEN) } catch (_) {} const box = root.querySelector('#lg-exp'); if (box && cur) box.innerHTML = expLockedHTML(cur); return }
   if (!S || swiped) return;
   if (t.closest('[data-st-cover]')) { S.i = 0; S.p = 0; return render() }
   const dd = t.closest('[data-st-day]'); if (dd) return goDay(+dd.dataset.stDay);
@@ -234,11 +234,6 @@ document.addEventListener('pointerup', e => {
 }, true);
 document.addEventListener('pointercancel', () => { tracking = false }, true);
 
-function addButton() {
-  if (document.getElementById('logbtn')) return;
-  const b = document.createElement('button'); b.id = 'logbtn'; b.type = 'button'; b.setAttribute('aria-label', 'Trip log'); b.innerHTML = '<span aria-hidden="true">📖</span>';
-  document.body.appendChild(b);
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton); else addButton();
+window.TripieExpenses = { bind(id){ boundTrip = id }, paint(){ const box = document.getElementById('spent'); if (!box) return; if (EXP || !wantOpen() || !savedPass()) { box.innerHTML = expenseHTML(); return } showExpenses(savedPass()) } };
 window.TripieLog = { showList, showTrip };
 })();

@@ -7,7 +7,7 @@ const CATS={food:['🍜','Food'],sightseeing:['📸','Sightseeing'],shopping:['�
 const ENRICH='https://tripie-enrich-place.ncheewee.workers.dev';
 const CATPHOTO={food:'food',sightseeing:'winter',shopping:'shopping',ski:'ski',cafe:'cafe',transport:'ktx',other:'seoul'};
 const FALLBACK={'sq616-arr':'haeundae','abnb-busan-out':'haeundae','abnb-mangwon-out':'seoul','drive-high1':'ski','high1-out':'ski','drive-seoul':'winter','abnb-jongno-out':'winter'};
-const KIND={booking:'Booking',plan:'Plan',added:'Added'};
+const KIND={booking:'Booking',plan:'Plan',added:'Added',did:'Did',maybe:'Maybe',spent:'Expenses'};
 const CITY=d=>d<'2026-12-14'?'Singapore':d<'2026-12-18'?'Busan':d==='2026-12-18'?'Busan → Seoul':d<'2026-12-21'?'Seoul':d<'2026-12-24'?'High1':d==='2026-12-24'?'High1 → Seoul':'Seoul';
 const CITYPHOTO=d=>{const c=CITY(d);return c.startsWith('High1')?'ski':c.startsWith('Busan')?'haeundae':c==='Singapore'?'seoul':'winter'};
 const dayKey=(iso,tz)=>new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
@@ -15,7 +15,7 @@ const fmtDay=d=>{const x=new Date(d+'T12:00:00Z');return{w:x.toLocaleDateString(
 const fmtTime=(iso,tz)=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz})+' '+({'Asia/Seoul':'KST','Asia/Singapore':'SGT'}[tz]||'');
 const ago=iso=>{const s=(Date.now()-new Date(iso))/1e3;return s<60?'just now':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const me=()=>localStorage.getItem(NAME)||'';
-let REV=0,TRIPD=null,PH={},ITEMS=[],ENG=[],DAYS=[],TODAY='',day='',idx=0,CARDS=[],PENDING=0,suppress=false;
+let REV=0,TRIPD=null,LOGD=null,PH={},ITEMS=[],ENG=[],DAYS=[],TODAY='',day='',idx=0,CARDS=[],PENDING=0,suppress=false;
 const deck=$('#deck');
 try{ITEMS=JSON.parse(localStorage.getItem('tv2.items')||'[]');ENG=JSON.parse(localStorage.getItem('tv2.eng')||'[]')}catch(e){}
 const persist=()=>{try{localStorage.setItem('tv2.items',JSON.stringify(ITEMS.map(strip)));localStorage.setItem('tv2.eng',JSON.stringify(ENG))}catch(e){}};
@@ -56,9 +56,18 @@ const ownPhotos=r=>{const im=Array.isArray(r.images)?r.images.filter(x=>x&&x.url
 const rowPhotos=r=>{const o=ownPhotos(r);return o.length?o:(PH[CATPHOTO[r.category||'other']]?[PH[CATPHOTO[r.category||'other']]]:[])};
 /* first photo goes into the legacy image_* columns so older rows/code keep working; all (max 3) go into images */
 const imgFields=ps=>{const a=(ps||[]).slice(0,MAXP),f=a[0];return{image_url:f?f.src:null,image_credit:f?f.credit||null:null,image_credit_url:f?f.creditUrl||null:null,images:a.length?a.map(p=>({url:p.src,credit:p.credit||'',credit_url:p.creditUrl||''})):null}};
-function cardsFor(d){const base=TRIPD.items.filter(i=>dayKey(i.start,i.tz||TZ)===d).sort((a,b)=>a.start.localeCompare(b.start))
+const happened=()=>!!(LOGD&&DAYS.length&&TODAY>DAYS[DAYS.length-1]);
+const logPhoto=id=>PH[id]||{src:'images/korea-dec-2026/'+id+'.webp',alt:'',credit:'',creditUrl:''};
+function happenedCards(d){const dayLog=(LOGD.days||[]).find(x=>x.date===d);if(!dayLog)return[];
+ const items=(dayLog.items||[]).filter(it=>!(it.kind==='commute'&&it.mode==='taxi'));
+ return items.map((it,i)=>{const ids=(it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[])).slice(0,MAXP);
+  return{key:'log:'+d+':'+i,kind:it.evidence==='confirmed'?'did':'maybe',it:{subtitle:it.note||'',note:it.note||'',provider:dayLog.place||''},pos:(i+1)*10,title:it.title,time:it.time||'',photos:ids.map(logPhoto)}})}
+function expenseCard(){return{key:'expenses',kind:'spent',pos:1e6,title:'What it cost',time:'',photos:[],it:{subtitle:'Family summary',provider:''}}}
+function cardsFor(d){const hidden=new Set(ITEMS.filter(r=>r.base_item_id&&r.status==='removed').map(r=>r.base_item_id));
+ if(happened()){const base=happenedCards(d).filter(c=>!hidden.has(c.key));
+  if(d===DAYS[DAYS.length-1])base.push(expenseCard());return base}
+ const base=TRIPD.items.filter(i=>dayKey(i.start,i.tz||TZ)===d).sort((a,b)=>a.start.localeCompare(b.start))
   .map((it,i)=>({key:it.id,kind:it.plan?'plan':'booking',it,pos:(i+1)*10,title:it.title,time:fmtTime(it.start,it.tz||TZ),photos:photosOf(it)}));
- const hidden=new Set(ITEMS.filter(r=>r.base_item_id&&r.status==='removed').map(r=>r.base_item_id));
  const added=ITEMS.filter(r=>!r.base_item_id&&r.day===d&&r.status==='active').map(r=>({key:'u:'+r.id,kind:'added',row:r,pos:+r.position,title:r.title,time:r.time_label||'',photos:rowPhotos(r)}));
  return[...base.filter(c=>!hidden.has(c.key)),...added].sort((a,b)=>a.pos-b.pos||String(a.key).localeCompare(String(b.key)))}
 const active=()=>CARDS[idx]||{key:'day:'+day,title:'Free day · '+fmtDay(day).long,free:true};
@@ -87,9 +96,12 @@ function detailsHTML(c,ph){const it=c.it||{},rows=rowsHTML(c);
  +(mapQ(c)?mapLinksHTML(mapQ(c),it.links):((it.links||[]).length?'<div class="lks">'+(it.links||[]).map(l=>'<a class="chip lk" target="_blank" rel="noopener" href="'+esc(l.url)+'">'+esc(l.label)+' ↗</a>').join('')+'</div>':''))
  +(c.kind==='added'?'<div class="dacts"><button type="button" class="btn pri edb" data-edit>✎ Edit activity</button></div>':'')
  +(it.note?'<p class="dnote">'+esc(it.note)+'</p>':'')+(cr.length||ph.length>1?'<p class="cred" data-cred'+(cr.length?'':' hidden')+'>📷 '+cr.join(' · ')+'</p>':'')+'</div>'}
-function cardHTML(c,i,n){const ph=c.photos.length?c.photos:[PH[CITYPHOTO(day)]].filter(Boolean);
+function spentHTML(c,i,n){return '<article class="card k-spent" data-i="'+i+'" data-key="expenses" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+': What it cost">'
+ +'<div class="spent"><div class="lg-k">End of trip</div><h2>What it cost</h2><div id="spent"></div></div></article>'}
+function cardHTML(c,i,n){if(c.kind==='spent')return spentHTML(c,i,n);
+ const ph=c.photos.length?c.photos:[PH[CITYPHOTO(day)]].filter(Boolean);
  const sub=c.kind==='added'?(c.row.notes||''):(c.it.subtitle||'');
- const chips=c.kind==='added'?[(CATS[c.row.category]||CATS.other).join(' '),'by '+c.row.author]:[CITY(day),c.it.provider].filter(Boolean);
+ const chips=c.kind==='added'?[(CATS[c.row.category]||CATS.other).join(' '),'by '+c.row.author]:(c.kind==='did'||c.kind==='maybe')?[c.it.provider].filter(Boolean):[CITY(day),c.it.provider].filter(Boolean);
  return '<article class="card k-'+c.kind+'" data-i="'+i+'" data-key="'+esc(c.key)+'" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+': '+esc(c.title)+'">'
  +'<div class="pics" data-pics>'+ph.map((p,j)=>'<img src="'+esc(p.src)+'" alt="'+esc(p.alt||c.title)+'" decoding="async"'+(ph.length>1?' data-cr="'+esc(p.credit||'')+'" data-cu="'+esc(p.creditUrl||'')+'"':'')+(j?' loading="lazy"':'')+' class="'+(j?'':'on')+'">').join('')+'</div>'
  +'<div class="scrim t"></div><div class="scrim b"></div>'
@@ -104,11 +116,11 @@ function freeHTML(){const ph=PH[CITYPHOTO(day)],f=fmtDay(day);
  +'<div class="fc"><div class="fcity">'+esc(CITY(day))+'</div><h2>Nothing planned yet</h2><p>A blank page in Korea. Add a food stop, a sight or a cosy cafe for everyone to 👍.</p><button type="button" class="bigplus" data-ins="0">＋ Add an activity for this day</button><p class="cred">📷 '+esc(ph.credit||'')+'</p></div></article>'}
 function cardEls(){return $$('#deck .card')}
 function offsetFor(el){return el.offsetLeft-(deck.clientWidth-el.offsetWidth)/2}
-function renderDeck(keepKey){CARDS=cardsFor(day);const n=CARDS.length;let h='';
+function renderDeck(keepKey){document.body.classList.toggle('happened',happened());CARDS=cardsFor(day);const n=CARDS.length;let h='';
  if(!n)h=slot(0,null,null)+freeHTML()+slot(1,null,null);
- else{h=slot(0,null,CARDS[0]);CARDS.forEach((c,i)=>{h+=cardHTML(c,i,n)+slot(i+1,c,CARDS[i+1]||null)})}
+ else{h=slot(0,null,CARDS[0]);CARDS.forEach((c,i)=>{h+=cardHTML(c,i,n)+(c.kind==='spent'?'':slot(i+1,c,CARDS[i+1]||null))})}
  deck.innerHTML=h;let k=keepKey?CARDS.findIndex(c=>c.key===keepKey):0;if(k<0)k=Math.min(idx,Math.max(0,n-1));idx=k;
- const el=cardEls()[idx];if(el)deck.scrollLeft=offsetFor(el);updateActive()}
+ const el=cardEls()[idx];if(el)deck.scrollLeft=offsetFor(el);updateActive();if(window.TripieExpenses)TripieExpenses.paint()}
 function go(i){const els=cardEls();i=Math.max(0,Math.min(els.length-1,i));if(els[i])deck.scrollTo({left:offsetFor(els[i]),behavior:'smooth'})}
 function updateActive(){const n=Math.max(CARDS.length,1),di=DAYS.indexOf(day);$('#counter').textContent=(idx+1)+' of '+n+' · '+fmtDay(day).long;
  $$('#deck .card').forEach((c,i)=>c.classList.toggle('act',i===idx));$('#prev').disabled=idx<=0&&di<=0;$('#next').disabled=idx>=n-1&&di>=DAYS.length-1;renderSegs();renderBar()}
@@ -372,14 +384,14 @@ async function loadAll(manual){const rv=REV;try{const[it,en]=await Promise.all([
 addEventListener('focus',()=>loadAll());document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()});addEventListener('online',()=>loadAll());setInterval(()=>{if(!document.hidden)loadAll()},15000);
 
 /* ---------- boot ---------- */
-async function boot(){const[d,p]=await Promise.all([fetch('data/trips.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/photos.json',{cache:'no-cache'}).then(r=>r.json())]);
- TRIPD=d.trips.find(t=>t.id===TRIP);PH=p;
+async function boot(){const[d,p,l]=await Promise.all([fetch('data/trips.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/photos.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/log.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null)]);
+ TRIPD=d.trips.find(t=>t.id===TRIP);PH=p;LOGD=l&&(l.trips||[]).find(t=>t.id===TRIP);
  for(let x=new Date(TRIPD.start+'T00:00:00Z');x<=new Date(TRIPD.end+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1))DAYS.push(x.toISOString().slice(0,10));
  const q=P.get('today');TODAY=/^\d{4}-\d{2}-\d{2}$/.test(q||'')?q:dayKey(new Date().toISOString(),TZ);
  day=TODAY<DAYS[0]||TODAY>DAYS[DAYS.length-1]?DAYS[0]:TODAY;
+ if(window.TripieExpenses)TripieExpenses.bind(TRIP);
  renderTabs();renderDeck(null);requestAnimationFrame(anchorTabs);loadAll();
- window.TripieApp={day:()=>day,over:()=>!!DAYS.length&&TODAY>DAYS[DAYS.length-1],trip:()=>TRIP};
- if(window.TripieApp.over()&&window.TripieLog)TripieLog.showTrip(TRIP);
+ window.TripieApp={day:()=>day,over:happened,trip:()=>TRIP};
  if(window.TripieWeather)TripieWeather.init({city:CITY,days:()=>DAYS,day:()=>day,today:()=>TODAY,tz:TRIPD.timezone||TZ,fmt:d=>fmtDay(d).long,esc,sheet:openSheet,country:()=>/korea/i.test(TRIPD.destination||'')?'KR':''});
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 boot();
