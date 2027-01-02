@@ -103,7 +103,7 @@ function cardHTML(c,i,n){if(c.kind==='spent')return spentHTML(c,i,n);
  const sub=c.kind==='added'?(c.row.notes||''):(c.it.subtitle||'');
  const chips=c.kind==='added'?[(CATS[c.row.category]||CATS.other).join(' '),'by '+c.row.author]:(c.kind==='did'||c.kind==='maybe')?[c.it.provider].filter(Boolean):[CITY(day),c.it.provider].filter(Boolean);
  return '<article class="card k-'+c.kind+(ph.length?'':' nophoto')+'" data-i="'+i+'" data-key="'+esc(c.key)+'" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+': '+esc(c.title)+'">'
- +'<div class="pics" data-pics>'+ph.map((p,j)=>'<img src="'+esc(p.src)+'" alt="'+esc(p.alt||c.title)+'" decoding="async"'+(ph.length>1?' data-cr="'+esc(p.credit||'')+'" data-cu="'+esc(p.creditUrl||'')+'"':'')+(j?' loading="lazy"':'')+' class="'+(j?'':'on')+'">').join('')+'</div>'
+ +'<div class="pics" data-pics>'+ph.map((p,j)=>'<img src="'+esc(p.src)+'" alt="'+esc(p.alt||c.title)+'" decoding="async"'+(ph.length>1?' data-cr="'+esc(p.credit||'')+'" data-cu="'+esc(p.creditUrl||'')+'"':'')+(j?' loading="lazy"':'')+' class="'+[p.pan?'pan':'',j?'':'on'].filter(Boolean).join(' ')+'">').join('')+'</div>'
  +'<div class="scrim t"></div><div class="scrim b"></div>'
  +'<div class="ov top">'+(c.time?'<span class="tb">'+esc(c.time)+'</span>':'')+'<span class="tp '+c.kind+'">'+KIND[c.kind]+'</span><span class="sp"></span>'
  +(ph.length>1?'<span class="pd" role="group" aria-label="Photos">'+ph.map((_,j)=>'<button type="button" class="'+(j?'':'on')+'" data-ph="'+j+'" aria-label="Photo '+(j+1)+' of '+ph.length+'"></button>').join('')+'</span>':'')

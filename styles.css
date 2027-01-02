@@ -42,6 +42,9 @@ h2,h3,.dw,.bigplus,.tp{font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-
 .card.act{transform:none;opacity:1}
 .pics,.pics img{position:absolute;inset:0;width:100%;height:100%}.pics img{object-fit:cover;opacity:0;transition:opacity .45s ease,transform 8s ease}.pics img.on{opacity:1}
 .card.act .pics img.on{transform:scale(1.06)}
+@keyframes panlr{0%{object-position:0% 50%}45%{object-position:100% 50%}55%{object-position:100% 50%}100%{object-position:0% 50%}}
+.pics img.pan{object-position:50% 50%}
+.card.act .pics img.pan.on{transform:none;animation:panlr 12s ease-in-out infinite}
 .scrim{position:absolute;left:0;right:0;pointer-events:none}.scrim.t{top:0;height:30%;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent)}
 .scrim.b{bottom:0;height:62%;background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.6) 45%,transparent)}
 .ov{position:absolute;left:16px;right:16px;z-index:2}.ov.top{top:14px;display:flex;align-items:center;gap:6px}.sp{flex:1}
@@ -112,7 +115,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:none}input[ty
 .empty{color:var(--mut);font-size:13.5px;padding:8px 2px}
 .mlist{display:grid;gap:6px;margin:6px 0 14px}.mh2{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .mrow{display:flex;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);border-radius:14px;padding:11px 12px;cursor:pointer;text-align:left;font-weight:700}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pics img.pan{object-position:center}}
 
 /* photo picker */
 .pk>span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.pkst{font-style:normal;font-weight:700;font-size:11.5px;color:var(--mut);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

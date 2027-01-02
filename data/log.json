@@ -9,7 +9,7 @@
    "start": "2026-12-13",
    "end": "2026-12-27",
    "status": "completed",
-   "summary": "What we actually did. Family photos now run through 27 Dec. Landscape shots are paired into portrait slides so the tall cards stop cropping them. Avengers on 16 Dec still has no photo — that night is not in the album copy.",
+   "summary": "What we actually did. Family photos now run through 27 Dec. A wide shot shares a slide with another moment from the same stop; if it is the only one, it pans. Avengers on 16 Dec and Dune on 26 Dec have no photo in the shared album.",
    "days": [
     {
      "date": "2026-12-13",
@@ -219,7 +219,8 @@
        "photo": "s1217-0-1",
        "photos": [
         "s1217-0-1",
-        "fam-lotte-world-3"
+        "fam-lotte-world-3",
+        "s1217-0-3"
        ]
       },
       {
