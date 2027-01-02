@@ -1,8 +1,8 @@
 {
  "id": "tripie-v2",
- "name": "Tripie · Korea",
+ "name": "Tripie",
  "short_name": "Tripie",
- "description": "Swipe the family Korea trip day by day.",
+ "description": "Plan a trip together. Afterwards, the same pages are what happened.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

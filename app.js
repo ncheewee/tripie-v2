@@ -2,23 +2,29 @@
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SB='https://udajruwgcbshupsvoocn.supabase.co/rest/v1',SBK='sb_publishable_8XaJxJGZPLXfbfUGH68E9Q_yWyQzcN2';
-const TRIP='korea-dec-2026',TZ='Asia/Seoul',NAME='tripie.name.v1',P=new URLSearchParams(location.search);
+const NAME='tripie.name.v1';
+let TRIP='',TZ='Asia/Seoul';
+const qs=()=>new URLSearchParams(location.search);
 const CATS={food:['🍜','Food'],sightseeing:['📸','Sightseeing'],shopping:['🛍️','Shopping'],ski:['⛷️','Ski'],cafe:['☕','Cafe'],transport:['🚆','Transport'],other:['✨','Other']};
 const ENRICH='https://tripie-enrich-place.ncheewee.workers.dev';
 const CATPHOTO={food:'food',sightseeing:'winter',shopping:'shopping',ski:'ski',cafe:'cafe',transport:'ktx',other:'seoul'};
 const FALLBACK={'sq616-arr':'haeundae','abnb-busan-out':'haeundae','abnb-mangwon-out':'seoul','drive-high1':'ski','high1-out':'ski','drive-seoul':'winter','abnb-jongno-out':'winter'};
 const KIND={booking:'Booking',plan:'Plan',added:'Added',did:'Did',maybe:'Maybe',spent:'Expenses'};
-const CITY=d=>d<'2026-12-14'?'Singapore':d<'2026-12-18'?'Busan':d==='2026-12-18'?'Busan → Seoul':d<'2026-12-21'?'Seoul':d<'2026-12-24'?'High1':d==='2026-12-24'?'High1 → Seoul':'Seoul';
+const CITY=d=>TRIP==='korea-dec-2026'?(d<'2026-12-14'?'Singapore':d<'2026-12-18'?'Busan':d==='2026-12-18'?'Busan → Seoul':d<'2026-12-21'?'Seoul':d<'2026-12-24'?'High1':d==='2026-12-24'?'High1 → Seoul':'Seoul'):(((LOGD&&(LOGD.days||[]).find(x=>x.date===d))||{}).place||(TRIPD&&TRIPD.destination)||'');
 const CITYPHOTO=d=>{const c=CITY(d);return c.startsWith('High1')?'ski':c.startsWith('Busan')?'haeundae':c==='Singapore'?'seoul':'winter'};
 const dayKey=(iso,tz)=>new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
 const fmtDay=d=>{const x=new Date(d+'T12:00:00Z');return{w:x.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}),n:x.getUTCDate(),long:x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}};
 const fmtTime=(iso,tz)=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz})+' '+({'Asia/Seoul':'KST','Asia/Singapore':'SGT'}[tz]||'');
 const ago=iso=>{const s=(Date.now()-new Date(iso))/1e3;return s<60?'just now':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const me=()=>localStorage.getItem(NAME)||'';
-let REV=0,TRIPD=null,LOGD=null,PH={},ITEMS=[],ENG=[],DAYS=[],TODAY='',day='',idx=0,CARDS=[],PENDING=0,suppress=false;
+let REV=0,TRIPD=null,LOGD=null,PH={},ITEMS=[],ENG=[],DAYS=[],TODAY='',day='',idx=0,CARDS=[],PENDING=0,suppress=false,CATALOG=[],LOGS=[],WX=false;
 const deck=$('#deck');
-try{ITEMS=JSON.parse(localStorage.getItem('tv2.items')||'[]');ENG=JSON.parse(localStorage.getItem('tv2.eng')||'[]')}catch(e){}
-const persist=()=>{try{localStorage.setItem('tv2.items',JSON.stringify(ITEMS.map(strip)));localStorage.setItem('tv2.eng',JSON.stringify(ENG))}catch(e){}};
+function loadCache(){ITEMS=[];ENG=[];if(!TRIP)return;const ik='tv2.items.'+TRIP,ek='tv2.eng.'+TRIP;
+ try{const ri=localStorage.getItem(ik),re=localStorage.getItem(ek);
+  if(ri!=null||re!=null){ITEMS=ri?JSON.parse(ri):[];ENG=re?JSON.parse(re):[];return}
+  if(TRIP==='korea-dec-2026'){ITEMS=(JSON.parse(localStorage.getItem('tv2.items')||'[]')).filter(r=>!r.trip_id||r.trip_id===TRIP);ENG=(JSON.parse(localStorage.getItem('tv2.eng')||'[]')).filter(r=>!r.trip_id||r.trip_id===TRIP)}}
+ catch(e){ITEMS=[];ENG=[]}}
+const persist=()=>{if(!TRIP)return;try{localStorage.setItem('tv2.items.'+TRIP,JSON.stringify(ITEMS.map(strip)));localStorage.setItem('tv2.eng.'+TRIP,JSON.stringify(ENG))}catch(e){}};
 function strip(r){const{_p,...o}=r;return o}
 async function sb(path,opt={}){PENDING++;try{const r=await fetch(SB+path,{...opt,cache:'no-store',headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});
  if(!r.ok){const e=new Error(r.status+' '+await r.text());e.status=r.status;throw e}return r.status===204?null:r.json()}finally{PENDING--}}
@@ -117,7 +123,7 @@ function cardHTML(c,i,n){if(c.kind==='spent')return spentHTML(c,i,n);
 function freeHTML(){const ph=PH[CITYPHOTO(day)],f=fmtDay(day);
  return '<article class="card free" data-i="0" aria-roledescription="slide" aria-label="Free day"><div class="pics"><img class="on" src="'+esc(ph.src)+'" alt="'+esc(ph.alt)+'"></div><div class="scrim t"></div><div class="scrim b"></div>'
  +'<div class="ov top"><span class="tb">'+f.long+'</span><span class="tp free">Free day</span></div>'
- +'<div class="fc"><div class="fcity">'+esc(CITY(day))+'</div><h2>Nothing planned yet</h2><p>A blank page in Korea. Add a food stop, a sight or a cosy cafe for everyone to 👍.</p><button type="button" class="bigplus" data-ins="0">＋ Add an activity for this day</button><p class="cred">📷 '+esc(ph.credit||'')+'</p></div></article>'}
+ +'<div class="fc"><div class="fcity">'+esc(CITY(day))+'</div><h2>Nothing planned yet</h2><p>A blank page. Add a food stop, a sight or a cosy cafe for everyone to 👍.</p><button type="button" class="bigplus" data-ins="0">＋ Add an activity for this day</button><p class="cred">📷 '+esc(ph.credit||'')+'</p></div></article>'}
 function cardEls(){return $$('#deck .card')}
 function offsetFor(el){return el.offsetLeft-(deck.clientWidth-el.offsetWidth)/2}
 function renderDeck(keepKey){document.body.classList.toggle('happened',happened());CARDS=cardsFor(day);const n=CARDS.length;let h='';
@@ -371,7 +377,7 @@ deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  showPhoto(card,imgs,nx)});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#like').onclick=toggleLike;$('#talk').onclick=talkSheet;$('#addq').onclick=()=>insertSheet(CARDS.length?Math.min(idx+1,CARDS.length):0);
-addEventListener('keydown',e=>{if(document.querySelector('.sh')){if(e.key==='Escape')document.querySelector('.sh')._close();return}if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+addEventListener('keydown',e=>{if(document.body.classList.contains('home'))return;if(document.querySelector('.sh')){if(e.key==='Escape')document.querySelector('.sh')._close();return}if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
  if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowUp'){const c=cardEls()[idx];if(c&&CARDS[idx])c.classList.add('open')}else if(e.key==='ArrowDown')$$('.card.open').forEach(c=>c.classList.remove('open'));else if(e.key==='Escape')$$('.card.open').forEach(c=>c.classList.remove('open'))});
 let drag=null;deck.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('button,a,input,.dp'))return;drag={x:e.clientX,s:deck.scrollLeft,m:false}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.m&&Math.abs(dx)>6){drag.m=true;deck.classList.add('dragging')}if(drag.m)deck.scrollLeft=drag.s-dx});
@@ -382,20 +388,47 @@ let wx=0,wt=0,wlock=false;deck.addEventListener('wheel',e=>{if(Math.abs(e.deltaX
  if(wlock){wx=0;setTimeout(()=>wlock=false,700)}},{passive:true});
 
 /* ---------- sync ---------- */
-async function loadAll(manual){const rv=REV;try{const[it,en]=await Promise.all([sb('/tripie_v2_items?trip_id=eq.'+TRIP+'&order=position.asc,created_at.asc&select=*'),sb('/tripie_v2_engagement?trip_id=eq.'+TRIP+'&order=created_at.asc&select=*')]);
- if(PENDING>0||rv!==REV)return;const a=JSON.stringify(it)!==JSON.stringify(ITEMS.map(strip)),b=JSON.stringify(en)!==JSON.stringify(ENG);ITEMS=it;ENG=en;persist();
+async function loadAll(manual){if(!TRIP)return;const trip=TRIP,rv=REV;try{const[it,en]=await Promise.all([sb('/tripie_v2_items?trip_id=eq.'+trip+'&order=position.asc,created_at.asc&select=*'),sb('/tripie_v2_engagement?trip_id=eq.'+trip+'&order=created_at.asc&select=*')]);
+ if(trip!==TRIP||PENDING>0||rv!==REV)return;const a=JSON.stringify(it)!==JSON.stringify(ITEMS.map(strip)),b=JSON.stringify(en)!==JSON.stringify(ENG);ITEMS=it;ENG=en;persist();
  if(a&&!document.querySelector('.card.open'))refresh();else if(b)renderBar();const s=document.querySelector('.sh');if(b&&s&&s._redraw)s._redraw();if(manual)toast('Synced ✓')}catch(e){if(manual)toast('Offline — showing saved data')}}
 addEventListener('focus',()=>loadAll());document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()});addEventListener('online',()=>loadAll());setInterval(()=>{if(!document.hidden)loadAll()},15000);
 
-/* ---------- boot ---------- */
-async function boot(){const[d,p,l]=await Promise.all([fetch('data/trips.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/photos.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/log.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null)]);
- TRIPD=d.trips.find(t=>t.id===TRIP);PH=p;LOGD=l&&(l.trips||[]).find(t=>t.id===TRIP);
+/* ---------- trip list ---------- */
+function listToday(tz){const q=qs().get('today');return /^\d{4}-\d{2}-\d{2}$/.test(q||'')?q:dayKey(new Date().toISOString(),tz||'UTC')}
+function tripPhase(t){const now=listToday(t.timezone||'UTC');return now<t.start?'plan':now>t.end?'recap':'live'}
+const PHASE={plan:'Planning',live:'On the trip',recap:'Recap'};
+function rangeLabel(t){const a=new Date(t.start+'T12:00:00Z'),b=new Date(t.end+'T12:00:00Z'),n=Math.round((b-a)/864e5)+1;
+ const mon=x=>x.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'}),sameM=a.getUTCFullYear()===b.getUTCFullYear()&&a.getUTCMonth()===b.getUTCMonth(),sameY=a.getUTCFullYear()===b.getUTCFullYear();
+ const when=sameM?a.getUTCDate()+'–'+b.getUTCDate()+' '+mon(b)+' '+b.getUTCFullYear():sameY?a.getUTCDate()+' '+mon(a)+' – '+b.getUTCDate()+' '+mon(b)+' '+b.getUTCFullYear():a.getUTCDate()+' '+mon(a)+' '+a.getUTCFullYear()+' – '+b.getUTCDate()+' '+mon(b)+' '+b.getUTCFullYear();
+ return when+' · '+n+' day'+(n===1?'':'s')}
+function coverOf(log){if(!log)return '';for(const d of log.days||[])for(const it of d.items||[]){const ids=it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[]);
+ for(const id of ids){const p=PH[id];if(!p)continue;if(p.frames&&p.frames[0])return p.frames[0];if(p.src)return p.src}}return ''}
+function renderHome(){const box=$('#trips');if(!box)return;const rank={live:0,plan:1,recap:2};
+ const rows=CATALOG.slice().sort((a,b)=>{const d=rank[tripPhase(a)]-rank[tripPhase(b)];if(d)return d;const pa=tripPhase(a);return pa==='plan'?a.start.localeCompare(b.start):pa==='recap'?b.end.localeCompare(a.end):a.start.localeCompare(b.start)});
+ if(!rows.length){box.innerHTML='<p class="tempty">No trips yet.</p>';return}
+ box.innerHTML=rows.map(t=>{const log=LOGS.find(x=>x.id===t.id),ph=tripPhase(t),dest=(log&&log.destination)||t.destination||'',cover=coverOf(log);
+  return '<button type="button" class="tcard" data-trip="'+esc(t.id)+'">'+(cover?'<img class="tcover" src="'+esc(cover)+'" alt="">':'<span class="tcover ph" aria-hidden="true">'+esc(t.emoji||'✦')+'</span>')+'<span class="tmeta"><span class="tst '+ph+'">'+PHASE[ph]+'</span><span class="tt">'+esc(t.title)+'</span><span class="when">'+esc(rangeLabel(t))+'</span>'+(dest?'<span class="tdest">'+esc(dest)+'</span>':'')+'</span></button>'}).join('')}
+function setURL(trip,push){if(!push)return;const u=new URL(location.href);if(trip)u.searchParams.set('trip',trip);else u.searchParams.delete('trip');
+ const next=u.pathname+u.search+u.hash;if(next===location.pathname+location.search+location.hash)return;history.pushState({trip:trip||''},'',next)}
+function showHome(push){$$('.sh').forEach(s=>s.remove());const cur=qs().get('trip');
+ if(push)setURL('',true);else if(cur&&!CATALOG.some(t=>t.id===cur)){const u=new URL(location.href);u.searchParams.delete('trip');history.replaceState({trip:''},'',u.pathname+u.search+u.hash)}
+ TRIP='';document.body.classList.add('home');const home=$('#home'),app=$('#app');if(home)home.hidden=false;if(app)app.hidden=true;document.title='Tripie';renderHome()}
+function openTrip(id,push){const t=CATALOG.find(x=>x.id===id);if(!t)return showHome(false);
+ setURL(id,push);TRIP=t.id;TZ=t.timezone||'Asia/Seoul';TRIPD=t;LOGD=LOGS.find(x=>x.id===TRIP)||null;DAYS.length=0;
  for(let x=new Date(TRIPD.start+'T00:00:00Z');x<=new Date(TRIPD.end+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1))DAYS.push(x.toISOString().slice(0,10));
- const q=P.get('today');TODAY=/^\d{4}-\d{2}-\d{2}$/.test(q||'')?q:dayKey(new Date().toISOString(),TZ);
- day=TODAY<DAYS[0]||TODAY>DAYS[DAYS.length-1]?DAYS[0]:TODAY;
+ const q=qs().get('today');TODAY=/^\d{4}-\d{2}-\d{2}$/.test(q||'')?q:dayKey(new Date().toISOString(),TZ);
+ day=!DAYS.length||TODAY<DAYS[0]||TODAY>DAYS[DAYS.length-1]?DAYS[0]:TODAY;idx=0;loadCache();
+ document.body.classList.remove('home');const home=$('#home'),app=$('#app');if(home)home.hidden=true;if(app)app.hidden=false;document.title='Tripie · '+t.title;
  if(window.TripieExpenses)TripieExpenses.bind(TRIP);
- renderTabs();renderDeck(null);requestAnimationFrame(anchorTabs);loadAll();
+ renderTabs();renderDeck(null);requestAnimationFrame(anchorTabs);
  window.TripieApp={day:()=>day,over:happened,trip:()=>TRIP};
- if(window.TripieWeather)TripieWeather.init({city:CITY,days:()=>DAYS,day:()=>day,today:()=>TODAY,tz:TRIPD.timezone||TZ,fmt:d=>fmtDay(d).long,esc,sheet:openSheet,country:()=>/korea/i.test(TRIPD.destination||'')?'KR':''});
+ if(window.TripieWeather){if(!WX){TripieWeather.init({city:CITY,days:()=>DAYS,day:()=>day,today:()=>TODAY,tz:TZ,fmt:d=>fmtDay(d).long,esc,sheet:openSheet,country:()=>/korea/i.test((TRIPD&&TRIPD.destination)||'')?'KR':''});WX=true}else TripieWeather.render()}
+ loadAll()}
+async function boot(){const[d,p,l]=await Promise.all([fetch('data/trips.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/photos.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/log.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null)]);
+ CATALOG=d.trips||[];PH=p;LOGS=(l&&l.trips)||[];
+ const id=qs().get('trip');if(id&&CATALOG.some(t=>t.id===id))openTrip(id,false);else showHome(false);
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+$('#trips').addEventListener('click',e=>{const b=e.target.closest('[data-trip]');if(b)openTrip(b.dataset.trip,true)});
+$('#back').addEventListener('click',()=>showHome(true));
+addEventListener('popstate',()=>{const id=qs().get('trip');if(id&&CATALOG.some(t=>t.id===id))openTrip(id,false);else showHome(false)});
 boot();
