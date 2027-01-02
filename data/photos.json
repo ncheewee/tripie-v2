@@ -47,6 +47,13 @@
   "credit": "Korea.net / Korean Culture and Information Service (Jeon Han) · CC BY-SA 2.0",
   "creditUrl": "https://commons.wikimedia.org/wiki/File:KOCIS_Korea_Snowfall_in_Gyeongbokgung_19_(11318862306).jpg"
  },
+ "gimhae": {
+  "src": "images/korea-dec-2026/gimhae.webp",
+  "alt": "International terminal at Gimhae Airport",
+  "credit": "LERK · CC BY-SA 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Gimhae_international_airport_International_terminal_building_20180403_120807.jpg",
+  "pan": true
+ },
  "fam-changi": {
   "src": "images/korea-dec-2026/family/fam-changi.webp",
   "alt": "Our photo",
@@ -476,12 +483,20 @@
  "s1219-2-1": {
   "src": "images/korea-dec-2026/family/s1219-2-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-gangnam-dinner.webp",
+   "images/korea-dec-2026/family/fam-gangnam-dinner-2.webp"
+  ]
  },
  "s1222-ski-2": {
   "src": "images/korea-dec-2026/family/s1222-ski-2.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1222-ski-2-a.webp",
+   "images/korea-dec-2026/family/frames/s1222-ski-2-b.webp"
+  ]
  },
  "s1225-palace-1": {
   "src": "images/korea-dec-2026/family/s1225-palace-1.webp",
@@ -513,7 +528,11 @@
  "s1213-0-1": {
   "src": "images/korea-dec-2026/family/s1213-0-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-changi.webp",
+   "images/korea-dec-2026/family/frames/1213-232014.webp"
+  ]
  },
  "s1215-4-1": {
   "src": "images/korea-dec-2026/family/fam-cheongsapo.webp",
@@ -536,17 +555,29 @@
  "s1218-0-1": {
   "src": "images/korea-dec-2026/family/s1218-0-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-breakfast-18.webp",
+   "images/korea-dec-2026/family/fam-breakfast-18-2.webp"
+  ]
  },
  "s1219-0-1": {
   "src": "images/korea-dec-2026/family/s1219-0-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/1219-093336.webp",
+   "images/korea-dec-2026/family/fam-seongsu.webp"
+  ]
  },
  "s1222-ski-3": {
   "src": "images/korea-dec-2026/family/s1222-ski-3.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1222-ski-3-a.webp",
+   "images/korea-dec-2026/family/frames/s1222-ski-3-b.webp"
+  ]
  },
  "s1225-nanta-1": {
   "src": "images/korea-dec-2026/family/s1225-nanta-1.webp",
@@ -568,7 +599,11 @@
  "s1224-drive-1": {
   "src": "images/korea-dec-2026/family/s1224-drive-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1224-drive-1-a.webp",
+   "images/korea-dec-2026/family/frames/s1224-drive-1-b.webp"
+  ]
  },
  "s1225-buk-1": {
   "src": "images/korea-dec-2026/family/s1225-buk-1.webp",
@@ -578,7 +613,11 @@
  "s1215-0-1": {
   "src": "images/korea-dec-2026/family/s1215-0-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-gamcheon.webp",
+   "images/korea-dec-2026/family/fam-gamcheon-2.webp"
+  ]
  },
  "s1226-hong-2": {
   "src": "images/korea-dec-2026/family/s1226-hong-2.webp",
@@ -620,7 +659,11 @@
  "s1217-3-1": {
   "src": "images/korea-dec-2026/family/s1217-3-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-crab-dinner.webp",
+   "images/korea-dec-2026/family/fam-crab-dinner-2.webp"
+  ]
  },
  "s1216-3-1": {
   "src": "images/korea-dec-2026/family/fam-seomyeon-dinner.webp",
@@ -641,7 +684,11 @@
  "s1220-0-1": {
   "src": "images/korea-dec-2026/family/s1220-0-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-mangwon-snacks.webp",
+   "images/korea-dec-2026/family/frames/1220-114025.webp"
+  ]
  },
  "s1218-4-1": {
   "src": "images/korea-dec-2026/family/fam-hongdae-18.webp",
@@ -663,12 +710,20 @@
  "s1217-1-1": {
   "src": "images/korea-dec-2026/family/s1217-1-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-luge.webp",
+   "images/korea-dec-2026/family/fam-luge-2.webp"
+  ]
  },
  "s1216-1-1": {
   "src": "images/korea-dec-2026/family/s1216-1-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-seomyeon.webp",
+   "images/korea-dec-2026/family/frames/1216-124028.webp"
+  ]
  },
  "s1214-2-1": {
   "src": "images/korea-dec-2026/family/fam-gwangalli-beach.webp",
@@ -685,7 +740,11 @@
  "s1227-sq-3": {
   "src": "images/korea-dec-2026/family/s1227-sq-3.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/1227-142154.webp",
+   "images/korea-dec-2026/family/frames/s1227-sq-3-b.webp"
+  ]
  },
  "s1224-plaza-3": {
   "src": "images/korea-dec-2026/family/s1224-plaza-3.webp",
@@ -696,7 +755,11 @@
  "s1223-lunch-1": {
   "src": "images/korea-dec-2026/family/s1223-lunch-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1223-lunch-1-a.webp",
+   "images/korea-dec-2026/family/frames/s1223-lunch-1-b.webp"
+  ]
  },
  "s1222-dinner-1": {
   "src": "images/korea-dec-2026/family/s1222-dinner-1.webp",
@@ -726,7 +789,11 @@
  "s1216-1-2": {
   "src": "images/korea-dec-2026/family/s1216-1-2.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/1216-142420.webp",
+   "images/korea-dec-2026/family/fam-seomyeon-3.webp"
+  ]
  },
  "s1217-1-2": {
   "src": "images/korea-dec-2026/family/fam-luge-3.webp",
@@ -737,7 +804,11 @@
  "s1225-noodles-2": {
   "src": "images/korea-dec-2026/family/s1225-noodles-2.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1225-noodles-2-a.webp",
+   "images/korea-dec-2026/family/frames/s1225-noodles-2-b.webp"
+  ]
  },
  "s1227-market-3": {
   "src": "images/korea-dec-2026/family/s1227-market-3.webp",
@@ -758,7 +829,11 @@
  "s1223-ski-2": {
   "src": "images/korea-dec-2026/family/s1223-ski-2.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1223-ski-2-a.webp",
+   "images/korea-dec-2026/family/frames/s1223-ski-2-b.webp"
+  ]
  },
  "s1224-dinner-2": {
   "src": "images/korea-dec-2026/family/s1224-dinner-2.webp",
@@ -774,7 +849,11 @@
  "s1225-sam-1": {
   "src": "images/korea-dec-2026/family/s1225-sam-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1225-sam-1-a.webp",
+   "images/korea-dec-2026/family/frames/s1225-sam-1-b.webp"
+  ]
  },
  "s1215-5-1": {
   "src": "images/korea-dec-2026/family/fam-snacks-15-2.webp",
@@ -785,7 +864,11 @@
  "s1215-0-2": {
   "src": "images/korea-dec-2026/family/s1215-0-2.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/1215-105000.webp",
+   "images/korea-dec-2026/family/fam-gamcheon-3.webp"
+  ]
  },
  "s1226-hong-1": {
   "src": "images/korea-dec-2026/family/s1226-hong-1.webp",
@@ -817,7 +900,11 @@
  "s1217-2-1": {
   "src": "images/korea-dec-2026/family/s1217-2-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-standard-bread.webp",
+   "images/korea-dec-2026/family/frames/1217-181222.webp"
+  ]
  },
  "s1225-nanta-2": {
   "src": "images/korea-dec-2026/family/s1225-nanta-2.webp",
@@ -827,7 +914,11 @@
  "s1218-5-1": {
   "src": "images/korea-dec-2026/family/s1218-5-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-galbi-dinner.webp",
+   "images/korea-dec-2026/family/fam-galbi-dinner-2.webp"
+  ]
  },
  "s1224-drive-2": {
   "src": "images/korea-dec-2026/family/s1224-drive-2.webp",
@@ -848,7 +939,11 @@
  "s1225-namsan-3": {
   "src": "images/korea-dec-2026/family/s1225-namsan-3.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1225-namsan-3-a.webp",
+   "images/korea-dec-2026/family/frames/s1225-namsan-3-b.webp"
+  ]
  },
  "s1221-out-3": {
   "src": "images/korea-dec-2026/family/s1221-out-3.webp",
@@ -863,12 +958,20 @@
  "s1214-1-1": {
   "src": "images/korea-dec-2026/family/s1214-1-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/1214-080804.webp",
+   "images/korea-dec-2026/family/fam-benny-2.webp"
+  ]
  },
  "s1215-1-1": {
   "src": "images/korea-dec-2026/family/s1215-1-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-huinnyeoul.webp",
+   "images/korea-dec-2026/family/fam-huinnyeoul-2.webp"
+  ]
  },
  "s1222-night-1": {
   "src": "images/korea-dec-2026/family/s1222-night-1.webp",
@@ -879,7 +982,11 @@
  "s1221-out-2": {
   "src": "images/korea-dec-2026/family/s1221-out-2.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/frames/s1221-out-2-a.webp",
+   "images/korea-dec-2026/family/frames/s1221-out-2-b.webp"
+  ]
  },
  "s1225-namsan-2": {
   "src": "images/korea-dec-2026/family/s1225-namsan-2.webp",
@@ -889,12 +996,20 @@
  "s1214-3-1": {
   "src": "images/korea-dec-2026/family/s1214-3-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-villa-view.webp",
+   "images/korea-dec-2026/family/fam-villa-view-2.webp"
+  ]
  },
  "s1215-3-1": {
   "src": "images/korea-dec-2026/family/s1215-3-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-sky-capsule.webp",
+   "images/korea-dec-2026/family/fam-sky-capsule-2.webp"
+  ]
  },
  "s1225-buk-3": {
   "src": "images/korea-dec-2026/family/s1225-buk-3.webp",
@@ -905,12 +1020,20 @@
  "s1216-0-1": {
   "src": "images/korea-dec-2026/family/s1216-0-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-brunch-16-2.webp",
+   "images/korea-dec-2026/family/fam-brunch-16-3.webp"
+  ]
  },
  "s1217-0-1": {
   "src": "images/korea-dec-2026/family/s1217-0-1.webp",
   "alt": "Our photo",
-  "credit": "Our photo"
+  "credit": "Our photo",
+  "frames": [
+   "images/korea-dec-2026/family/fam-lotte-world.webp",
+   "images/korea-dec-2026/family/fam-lotte-world-2.webp"
+  ]
  },
  "s1217-0-3": {
   "src": "images/korea-dec-2026/family/s1217-0-3.webp",

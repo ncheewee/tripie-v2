@@ -36,7 +36,11 @@
       {
        "time": "06:45",
        "title": "Arrived Busan Gimhae",
-       "evidence": "confirmed"
+       "evidence": "confirmed",
+       "photo": "gimhae",
+       "photos": [
+        "gimhae"
+       ]
       },
       {
        "time": "08:39",

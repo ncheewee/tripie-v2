@@ -98,12 +98,16 @@ function detailsHTML(c,ph){const it=c.it||{},rows=rowsHTML(c);
  +(it.note?'<p class="dnote">'+esc(it.note)+'</p>':'')+(cr.length||ph.length>1?'<p class="cred" data-cred'+(cr.length?'':' hidden')+'>📷 '+cr.join(' · ')+'</p>':'')+'</div>'}
 function spentHTML(c,i,n){return '<article class="card k-spent" data-i="'+i+'" data-key="expenses" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+': What it cost">'
  +'<div class="spent"><div class="lg-k">End of trip</div><h2>What it cost</h2><div id="spent"></div></div></article>'}
+function slideHTML(p,j,multi,title){const attrs=multi?' data-cr="'+esc(p.credit||'')+'" data-cu="'+esc(p.creditUrl||'')+'"':'',lazy=j?' loading="lazy"':'';
+ if(p.frames&&p.frames.length===2)return '<div class="stack'+(j?'':' on')+'"'+attrs+'><img class="wash" src="'+esc(p.frames[0])+'" alt="" aria-hidden="true"><img class="fa" src="'+esc(p.frames[0])+'" alt="'+esc(p.alt||title)+'" decoding="async"'+lazy+'><img class="fb" src="'+esc(p.frames[1])+'" alt="" decoding="async"'+lazy+'></div>';
+ return '<img src="'+esc(p.src)+'" alt="'+esc(p.alt||title)+'" decoding="async"'+attrs+lazy+' class="'+[p.pan?'pan':'',j?'':'on'].filter(Boolean).join(' ')+'">'}
+const slidesOf=card=>$$('.pics > img, .pics > .stack',card);
 function cardHTML(c,i,n){if(c.kind==='spent')return spentHTML(c,i,n);
  const ph=c.photos.length?c.photos:(c.kind==='did'||c.kind==='maybe')?[]:[PH[CITYPHOTO(day)]].filter(Boolean);
  const sub=c.kind==='added'?(c.row.notes||''):(c.it.subtitle||'');
  const chips=c.kind==='added'?[(CATS[c.row.category]||CATS.other).join(' '),'by '+c.row.author]:(c.kind==='did'||c.kind==='maybe')?[c.it.provider].filter(Boolean):[CITY(day),c.it.provider].filter(Boolean);
  return '<article class="card k-'+c.kind+(ph.length?'':' nophoto')+'" data-i="'+i+'" data-key="'+esc(c.key)+'" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+': '+esc(c.title)+'">'
- +'<div class="pics" data-pics>'+ph.map((p,j)=>'<img src="'+esc(p.src)+'" alt="'+esc(p.alt||c.title)+'" decoding="async"'+(ph.length>1?' data-cr="'+esc(p.credit||'')+'" data-cu="'+esc(p.creditUrl||'')+'"':'')+(j?' loading="lazy"':'')+' class="'+[p.pan?'pan':'',j?'':'on'].filter(Boolean).join(' ')+'">').join('')+'</div>'
+ +'<div class="pics" data-pics>'+ph.map((p,j)=>slideHTML(p,j,ph.length>1,c.title)).join('')+'</div>'
  +'<div class="scrim t"></div><div class="scrim b"></div>'
  +'<div class="ov top">'+(c.time?'<span class="tb">'+esc(c.time)+'</span>':'')+'<span class="tp '+c.kind+'">'+KIND[c.kind]+'</span><span class="sp"></span>'
  +(ph.length>1?'<span class="pd" role="group" aria-label="Photos">'+ph.map((_,j)=>'<button type="button" class="'+(j?'':'on')+'" data-ph="'+j+'" aria-label="Photo '+(j+1)+' of '+ph.length+'"></button>').join('')+'</span>':'')
@@ -363,7 +367,7 @@ deck.addEventListener('click',e=>{if(suppress)return;const t=e.target;
  if(t.closest('[data-det]')){card.classList.add('open');return}
  if(t.closest('[data-undet]')){card.classList.remove('open');return}
  if(t.closest('.dp')){if(!card.classList.contains('open')&&CARDS[i])card.classList.add('open');return}
- const pd=t.closest('[data-ph]');const imgs=$$('.pics img',card);if(imgs.length<2)return;let cur=imgs.findIndex(x=>x.classList.contains('on'));let nx=pd?+pd.dataset.ph:(t.closest('[data-pics]')||t.closest('.scrim'))?(cur+1)%imgs.length:-1;if(nx<0)return;
+ const pd=t.closest('[data-ph]');const imgs=slidesOf(card);if(imgs.length<2)return;let cur=imgs.findIndex(x=>x.classList.contains('on'));let nx=pd?+pd.dataset.ph:(t.closest('[data-pics]')||t.closest('.scrim'))?(cur+1)%imgs.length:-1;if(nx<0)return;
  showPhoto(card,imgs,nx)});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#like').onclick=toggleLike;$('#talk').onclick=talkSheet;$('#addq').onclick=()=>insertSheet(CARDS.length?Math.min(idx+1,CARDS.length):0);
