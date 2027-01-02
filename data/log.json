@@ -9,7 +9,7 @@
    "start": "2026-12-13",
    "end": "2026-12-27",
    "status": "completed",
-   "summary": "What we actually did, from bookings, card transactions and our photos. The shared album covers 13–21 Dec. Later days stay on the plan until that album is pulled in again.",
+   "summary": "What we actually did. Family photos now run through 27 Dec. Landscape shots are paired into portrait slides so the tall cards stop cropping them. Avengers on 16 Dec still has no photo — that night is not in the album copy.",
    "days": [
     {
      "date": "2026-12-13",
@@ -20,9 +20,9 @@
        "title": "SQ 616 · Singapore → Busan",
        "note": "Overnight flight from Changi T2",
        "evidence": "confirmed",
-       "photo": "fam-changi",
+       "photo": "s1213-0-1",
        "photos": [
-        "fam-changi",
+        "s1213-0-1",
         "fam-changi-2",
         "fam-changi-3"
        ]
@@ -36,18 +36,17 @@
       {
        "time": "06:45",
        "title": "Arrived Busan Gimhae",
-       "evidence": "confirmed",
-       "photo": "haeundae"
+       "evidence": "confirmed"
       },
       {
        "time": "08:39",
        "title": "Brunch at Famous Benny",
        "evidence": "confirmed",
-       "photo": "fam-benny",
        "note": "Photo outside Famous Benny at 09:50",
+       "photo": "fam-benny",
        "photos": [
         "fam-benny",
-        "fam-benny-2"
+        "s1214-1-1"
        ]
       },
       {
@@ -55,9 +54,9 @@
        "title": "Gwangalli beach and Millak waterfront",
        "note": "Photos by the beach and the Millak waterfront, 11:10–13:15",
        "evidence": "confirmed",
-       "photo": "fam-gwangalli-beach",
+       "photo": "s1214-2-1",
        "photos": [
-        "fam-gwangalli-beach",
+        "s1214-2-1",
         "fam-gwangalli-beach-2",
         "fam-gwangalli-beach-3"
        ]
@@ -67,25 +66,20 @@
        "title": "Checked in · Gwangalli ocean-view villa",
        "note": "The Vibe Gwangan",
        "evidence": "confirmed",
-       "photo": "fam-villa-view",
-       "photos": [
-        "fam-villa-view",
-        "fam-villa-view-2"
-       ]
+       "photo": "s1214-3-1"
       },
       {
        "time": "18:50",
        "title": "Dinner together in Millak",
        "note": "Group dinner near the villa",
        "evidence": "confirmed",
-       "photo": "fam-millak-dinner-14"
+       "photo": "s1214-4-1"
       },
       {
        "time": "Evening",
        "title": "Salt bread and snacks near the villa",
        "note": "Jayeondo salt bread, CU Millak",
-       "evidence": "inferred",
-       "photo": "food"
+       "evidence": "inferred"
       }
      ]
     },
@@ -97,12 +91,11 @@
        "time": "10:40",
        "title": "Gamcheon Culture Village",
        "evidence": "confirmed",
-       "photo": "fam-gamcheon",
        "note": "Moon photo spot and murals, until about 12:30",
+       "photo": "s1215-0-1",
        "photos": [
-        "fam-gamcheon",
-        "fam-gamcheon-2",
-        "fam-gamcheon-3"
+        "s1215-0-1",
+        "s1215-0-2"
        ]
       },
       {
@@ -110,11 +103,10 @@
        "title": "Huinnyeoul Culture Village",
        "note": "Coastal lanes and sea views",
        "evidence": "confirmed",
-       "photo": "fam-huinnyeoul",
+       "photo": "s1215-1-1",
        "photos": [
-        "fam-huinnyeoul",
-        "fam-huinnyeoul-2",
-        "fam-huinnyeoul-3"
+        "s1215-1-1",
+        "s1215-1-2"
        ]
       },
       {
@@ -134,10 +126,9 @@
        "title": "Haeundae Blueline Park Sky Capsule",
        "note": "Photos inside the capsule, 16:26–16:31",
        "evidence": "confirmed",
-       "photo": "fam-sky-capsule",
+       "photo": "s1215-3-1",
        "photos": [
-        "fam-sky-capsule",
-        "fam-sky-capsule-2",
+        "s1215-3-1",
         "fam-sky-capsule-3"
        ]
       },
@@ -146,7 +137,7 @@
        "title": "Cheongsapo by the sea",
        "note": "Group photo at 17:08",
        "evidence": "confirmed",
-       "photo": "fam-cheongsapo"
+       "photo": "s1215-4-1"
       },
       {
        "time": "Night",
@@ -155,7 +146,7 @@
        "photo": "fam-snacks-15",
        "photos": [
         "fam-snacks-15",
-        "fam-snacks-15-2"
+        "s1215-5-1"
        ]
       }
      ]
@@ -168,12 +159,11 @@
        "time": "10:09",
        "title": "Brunch at Working Holiday, Gwangalli",
        "evidence": "inferred",
-       "photo": "fam-brunch-16",
        "note": "Brunch photos from 10:10",
+       "photo": "fam-brunch-16",
        "photos": [
         "fam-brunch-16",
-        "fam-brunch-16-2",
-        "fam-brunch-16-3"
+        "s1216-0-1"
        ]
       },
       {
@@ -181,11 +171,11 @@
        "title": "Seomyeon shopping and arcades",
        "note": "Shops, Running Man The Race, street snacks",
        "evidence": "confirmed",
-       "photo": "fam-seomyeon",
+       "photo": "s1216-1-1",
        "photos": [
-        "fam-seomyeon",
+        "s1216-1-1",
         "fam-seomyeon-2",
-        "fam-seomyeon-3"
+        "s1216-1-2"
        ]
       },
       {
@@ -195,16 +185,16 @@
        "photo": "fam-zzang",
        "photos": [
         "fam-zzang",
-        "fam-zzang-2"
+        "s1216-2-1"
        ]
       },
       {
        "time": "18:08",
        "title": "Dinner together in Seomyeon",
        "evidence": "confirmed",
-       "photo": "fam-seomyeon-dinner",
+       "photo": "s1216-3-1",
        "photos": [
-        "fam-seomyeon-dinner",
+        "s1216-3-1",
         "fam-seomyeon-dinner-2",
         "fam-seomyeon-dinner-3"
        ]
@@ -212,9 +202,8 @@
       {
        "time": "21:20",
        "title": "🎬 Avengers: Doomsday",
-       "note": "Opening day in Korea · likely CGV Seomyeon",
-       "evidence": "confirmed",
-       "photo": "winter"
+       "note": "Opening day in Korea · likely CGV Seomyeon · no photo in the album",
+       "evidence": "confirmed"
       }
      ]
     },
@@ -227,10 +216,9 @@
        "title": "Lotte World Adventure Busan",
        "note": "Klook day pass for 17 Dec",
        "evidence": "confirmed",
-       "photo": "fam-lotte-world",
+       "photo": "s1217-0-1",
        "photos": [
-        "fam-lotte-world",
-        "fam-lotte-world-2",
+        "s1217-0-1",
         "fam-lotte-world-3"
        ]
       },
@@ -239,21 +227,20 @@
        "title": "Skyline Luge Busan",
        "note": "Klook luge passes for 17 Dec",
        "evidence": "confirmed",
-       "photo": "fam-luge",
+       "photo": "s1217-1-1",
        "photos": [
-        "fam-luge",
-        "fam-luge-2",
-        "fam-luge-3"
+        "s1217-1-1",
+        "s1217-1-2"
        ]
       },
       {
        "time": "17:15",
        "title": "Haeundae · Standard Bread",
        "evidence": "confirmed",
-       "photo": "fam-standard-bread",
        "note": "Photo outside Standard Bread at 17:16",
+       "photo": "s1217-2-1",
        "photos": [
-        "fam-standard-bread",
+        "s1217-2-1",
         "fam-standard-bread-2",
         "fam-standard-bread-3"
        ]
@@ -263,11 +250,10 @@
        "title": "Snow crab dinner in Millak",
        "note": "Group photo outside the restaurant at 20:27",
        "evidence": "confirmed",
-       "photo": "fam-crab-dinner",
+       "photo": "s1217-3-1",
        "photos": [
-        "fam-crab-dinner",
-        "fam-crab-dinner-2",
-        "fam-crab-dinner-3"
+        "s1217-3-1",
+        "s1217-3-2"
        ]
       }
      ]
@@ -280,19 +266,15 @@
        "time": "09:28",
        "title": "Breakfast at Rapo bakery, Gwangalli",
        "evidence": "inferred",
-       "photo": "fam-breakfast-18",
-       "photos": [
-        "fam-breakfast-18",
-        "fam-breakfast-18-2"
-       ]
+       "photo": "s1218-0-1"
       },
       {
        "time": "11:00",
        "title": "Checked out · Gwangalli villa",
        "evidence": "confirmed",
-       "photo": "fam-checkout-18",
+       "photo": "s1218-1-1",
        "photos": [
-        "fam-checkout-18",
+        "s1218-1-1",
         "fam-checkout-18-2"
        ]
       },
@@ -301,7 +283,7 @@
        "title": "KTX · Busan → Seoul",
        "note": "At Busan Station by 11:48 · arrived Seoul Station 15:00",
        "evidence": "confirmed",
-       "photo": "fam-busan-station"
+       "photo": "s1218-2-1"
       },
       {
        "time": "16:12",
@@ -317,9 +299,9 @@
        "time": "17:08",
        "title": "Hongdae evening",
        "evidence": "confirmed",
-       "photo": "fam-hongdae-18",
+       "photo": "s1218-4-1",
        "photos": [
-        "fam-hongdae-18",
+        "s1218-4-1",
         "fam-hongdae-18-2"
        ]
       },
@@ -327,12 +309,11 @@
        "time": "18:08",
        "title": "Dinner · galbi",
        "evidence": "confirmed",
-       "photo": "fam-galbi-dinner",
        "note": "Galbi dinner with the group in Hongdae",
+       "photo": "s1218-5-1",
        "photos": [
-        "fam-galbi-dinner",
-        "fam-galbi-dinner-2",
-        "fam-galbi-dinner-3"
+        "s1218-5-1",
+        "s1218-5-2"
        ]
       }
      ]
@@ -346,9 +327,9 @@
        "title": "Seongsu cafes and bakeries",
        "note": "Breakfast, bakeries and cake shops, 09:50–14:50",
        "evidence": "confirmed",
-       "photo": "fam-seongsu",
+       "photo": "s1219-0-1",
        "photos": [
-        "fam-seongsu",
+        "s1219-0-1",
         "fam-seongsu-2",
         "fam-seongsu-3"
        ]
@@ -357,8 +338,8 @@
        "time": "17:40",
        "title": "Seoul Forest → Gangnam (Samseong / COEX area)",
        "evidence": "confirmed",
-       "photo": "fam-seoul-forest",
        "note": "Seoul Forest photos 16:32–16:47, then Gangnam (Samseong / COEX area)",
+       "photo": "fam-seoul-forest",
        "photos": [
         "fam-seoul-forest",
         "fam-seoul-forest-2",
@@ -369,12 +350,11 @@
        "time": "19:33",
        "title": "Dinner · dakgalbi",
        "evidence": "inferred",
-       "photo": "fam-gangnam-dinner",
        "note": "Group dinner near Samseong",
+       "photo": "s1219-2-1",
        "photos": [
-        "fam-gangnam-dinner",
-        "fam-gangnam-dinner-2",
-        "fam-gangnam-dinner-3"
+        "s1219-2-1",
+        "s1219-2-2"
        ]
       }
      ]
@@ -387,10 +367,10 @@
        "time": "11:20",
        "title": "Mangwon snacks",
        "evidence": "inferred",
-       "photo": "fam-mangwon-snacks",
        "note": "Around Mangwon, fried chicken and lunch",
+       "photo": "s1220-0-1",
        "photos": [
-        "fam-mangwon-snacks",
+        "s1220-0-1",
         "fam-mangwon-snacks-2",
         "fam-mangwon-snacks-3"
        ]
@@ -421,7 +401,7 @@
        "photo": "fam-santafe",
        "photos": [
         "fam-santafe",
-        "fam-santafe-2"
+        "s1220-3-1"
        ]
       },
       {
@@ -429,9 +409,9 @@
        "title": "Evening in Hongdae",
        "note": "Group dinner around 19:30",
        "evidence": "confirmed",
-       "photo": "fam-hongdae-dinner-20",
+       "photo": "s1220-4-1",
        "photos": [
-        "fam-hongdae-dinner-20",
+        "s1220-4-1",
         "fam-hongdae-dinner-20-2",
         "fam-hongdae-dinner-20-3"
        ]
@@ -443,28 +423,40 @@
      "place": "Seoul → High1",
      "items": [
       {
-       "time": "Morning",
-       "title": "Clover bakery",
-       "evidence": "inferred",
-       "photo": "cafe"
+       "time": "10:55",
+       "title": "Checked out of Mangwon",
+       "evidence": "confirmed",
+       "note": "Suite, the street, bakery on the way",
+       "photo": "s1221-out-1",
+       "photos": [
+        "s1221-out-1",
+        "s1221-out-2",
+        "s1221-out-3"
+       ]
       },
       {
-       "time": "Day",
-       "title": "Drove Seoul → High1 Resort",
-       "evidence": "inferred",
-       "photo": "santafe-2"
+       "time": "13:23",
+       "title": "Drove Seoul → High1",
+       "evidence": "confirmed",
+       "note": "Lunch stop on the way up",
+       "photo": "s1221-drive-1"
       },
       {
-       "time": "Evening",
-       "title": "Checked in · High1 Resort",
-       "evidence": "inferred",
-       "photo": "high1-1"
+       "time": "18:00",
+       "title": "Checked in · High1, picked up the skis",
+       "evidence": "confirmed",
+       "note": "Salomon skis and boots for the next two days",
+       "photo": "s1221-skis-1",
+       "photos": [
+        "s1221-skis-1",
+        "s1221-skis-2"
+       ]
       },
       {
        "time": "19:17",
        "title": "Evening meal",
-       "note": "Photo only; place not tagged",
        "evidence": "confirmed",
+       "note": "Photo only; place not tagged",
        "photo": "fam-high1-dinner",
        "photos": [
         "fam-high1-dinner",
@@ -478,10 +470,36 @@
      "place": "High1",
      "items": [
       {
-       "time": "Day",
+       "time": "08:05",
+       "title": "Morning at High1",
+       "evidence": "confirmed",
+       "note": "Sunrise off the balcony",
+       "photo": "s1222-am-1"
+      },
+      {
+       "time": "10:20",
        "title": "⛷️ Ski day at High1",
-       "evidence": "inferred",
-       "photo": "ski"
+       "evidence": "confirmed",
+       "note": "Slopes, the chairlift, sunset by the High1 sign",
+       "photo": "s1222-ski-1",
+       "photos": [
+        "s1222-ski-1",
+        "s1222-ski-2",
+        "s1222-ski-3"
+       ]
+      },
+      {
+       "time": "18:07",
+       "title": "Dinner at the resort",
+       "evidence": "confirmed",
+       "note": "Fried chicken after skiing",
+       "photo": "s1222-dinner-1"
+      },
+      {
+       "time": "21:09",
+       "title": "Night snack on the slope",
+       "evidence": "confirmed",
+       "photo": "s1222-night-1"
       }
      ]
     },
@@ -490,16 +508,28 @@
      "place": "High1",
      "items": [
       {
-       "time": "Day",
-       "title": "⛷️ Ski day at High1",
-       "evidence": "inferred",
-       "photo": "ski"
+       "time": "09:50",
+       "title": "Breakfast at High1",
+       "evidence": "confirmed",
+       "photo": "s1223-am-1"
       },
       {
-       "time": "13:46",
-       "title": "Lunch at the valley cafeteria",
-       "evidence": "inferred",
-       "photo": "food"
+       "time": "10:37",
+       "title": "⛷️ Ski day at High1",
+       "evidence": "confirmed",
+       "photo": "s1223-ski-1",
+       "photos": [
+        "s1223-ski-1",
+        "s1223-ski-2",
+        "s1223-ski-3"
+       ]
+      },
+      {
+       "time": "13:58",
+       "title": "Lunch on the mountain",
+       "evidence": "confirmed",
+       "note": "Tonkatsu by the slopes",
+       "photo": "s1223-lunch-1"
       }
      ]
     },
@@ -508,68 +538,159 @@
      "place": "High1 → Seoul",
      "items": [
       {
-       "time": "Day",
-       "title": "Drove High1 → Seoul, returned the car",
-       "evidence": "inferred",
-       "photo": "santafe-3"
-      },
-      {
-       "time": "19:15",
-       "title": "Dinner · dakgalbi",
-       "evidence": "inferred",
-       "photo": "food"
-      },
-      {
-       "time": "21:37",
-       "title": "Checked in · Jongno residence near Gyeongbokgung",
+       "time": "09:08",
+       "title": "Last run at High1",
        "evidence": "confirmed",
-       "photo": "jongno-2br-1"
+       "photo": "s1224-run-1",
+       "photos": [
+        "s1224-run-1",
+        "s1224-run-2"
+       ]
+      },
+      {
+       "time": "10:20",
+       "title": "Drove High1 → Seoul, returned the car",
+       "evidence": "confirmed",
+       "note": "Ski house, a river stop for hot dogs, Santa Fe back in Seoul around 17:00",
+       "photo": "s1224-drive-1",
+       "photos": [
+        "s1224-drive-1",
+        "s1224-drive-2",
+        "s1224-drive-3"
+       ]
+      },
+      {
+       "time": "18:39",
+       "title": "Dinner · dakgalbi",
+       "evidence": "confirmed",
+       "photo": "s1224-dinner-1",
+       "photos": [
+        "s1224-dinner-1",
+        "s1224-dinner-2"
+       ]
+      },
+      {
+       "time": "20:34",
+       "title": "Seoul Plaza ice rink",
+       "evidence": "confirmed",
+       "note": "Phone booth on the square, then the ruins underneath. Checked in at the Jongno place after.",
+       "photo": "s1224-plaza-1",
+       "photos": [
+        "s1224-plaza-1",
+        "s1224-plaza-2",
+        "s1224-plaza-3"
+       ]
       }
      ]
     },
     {
      "date": "2026-12-25",
-     "place": "Seoul · Myeongdong",
+     "place": "Seoul",
      "items": [
       {
-       "time": "20:00",
-       "title": "NANTA Show, Myeongdong",
-       "note": "Booked for 25 Dec 20:00, 4 people",
+       "time": "10:06",
+       "title": "Samcheong-dong",
        "evidence": "confirmed",
-       "photo": "winter"
+       "note": "Hanok street, then lunch",
+       "photo": "s1225-sam-1"
+      },
+      {
+       "time": "11:21",
+       "title": "Gyeongbokgung",
+       "evidence": "confirmed",
+       "photo": "s1225-palace-1",
+       "photos": [
+        "s1225-palace-1",
+        "s1225-palace-2",
+        "s1225-palace-3"
+       ]
+      },
+      {
+       "time": "13:16",
+       "title": "Bukchon and a Christmas cafe",
+       "evidence": "confirmed",
+       "photo": "s1225-buk-1",
+       "photos": [
+        "s1225-buk-1",
+        "s1225-buk-2",
+        "s1225-buk-3"
+       ]
+      },
+      {
+       "time": "16:10",
+       "title": "Namsan Seoul Tower",
+       "evidence": "confirmed",
+       "note": "Up for sunset",
+       "photo": "s1225-namsan-1",
+       "photos": [
+        "s1225-namsan-1",
+        "s1225-namsan-2",
+        "s1225-namsan-3"
+       ]
+      },
+      {
+       "time": "18:07",
+       "title": "Kalguksu in Myeongdong",
+       "evidence": "confirmed",
+       "note": "Michelin Bib spot, before the show",
+       "photo": "s1225-noodles-1",
+       "photos": [
+        "s1225-noodles-1",
+        "s1225-noodles-2"
+       ]
+      },
+      {
+       "time": "19:46",
+       "title": "🎬 NANTA, Myeongdong",
+       "evidence": "confirmed",
+       "note": "2층 A석 · U열 8번",
+       "photo": "s1225-nanta-1",
+       "photos": [
+        "s1225-nanta-1",
+        "s1225-nanta-2"
+       ]
       }
      ]
     },
     {
      "date": "2026-12-26",
-     "place": "Seoul · Insadong & Hongdae",
+     "place": "Seoul",
      "items": [
       {
-       "time": "11:32",
-       "title": "Insadong",
+       "time": "10:23",
+       "title": "Cafe in Insadong",
        "evidence": "confirmed",
-       "photo": "shopping"
+       "photo": "s1226-cafe-1",
+       "photos": [
+        "s1226-cafe-1",
+        "s1226-cafe-2",
+        "s1226-cafe-3"
+       ]
       },
       {
-       "time": "12:41",
+       "time": "13:26",
        "title": "Hongdae",
-       "note": "Lunch, Olive Young, dakgalbi",
        "evidence": "confirmed",
-       "photo": "seoul"
+       "note": "Sandwich, the street, then dakgalbi",
+       "photo": "s1226-hong-1",
+       "photos": [
+        "s1226-hong-1",
+        "s1226-hong-2",
+        "s1226-hong-3"
+       ]
       },
       {
        "time": "18:35",
        "title": "🎬 Dune: Part Three",
-       "note": "CGV concessions at 18:39",
        "evidence": "confirmed",
-       "photo": "winter"
+       "note": "CGV concessions at 18:39 · no photo in the album"
       },
       {
-       "time": "21:49",
+       "time": "22:30",
        "title": "Dinner at Tosokchon",
-       "note": "Samgyetang",
-       "evidence": "inferred",
-       "photo": "food"
+       "evidence": "confirmed",
+       "note": "Samgyetang in Myeongdong",
+       "photo": "s1226-toso-1"
       }
      ]
     },
@@ -578,17 +699,28 @@
      "place": "Seoul → Singapore",
      "items": [
       {
-       "time": "09:53",
+       "time": "10:13",
        "title": "Gwangjang Market",
-       "note": "Market food, bingsu, arcade",
        "evidence": "confirmed",
-       "photo": "food"
+       "note": "Market snacks before the airport",
+       "photo": "s1227-market-1",
+       "photos": [
+        "s1227-market-1",
+        "s1227-market-2",
+        "s1227-market-3"
+       ]
       },
       {
-       "time": "16:55",
+       "time": "14:24",
        "title": "SQ 601 · Seoul Incheon → Singapore",
        "evidence": "confirmed",
-       "photo": "sq601"
+       "note": "Incheon in the snow · departed 16:55",
+       "photo": "s1227-sq-1",
+       "photos": [
+        "s1227-sq-1",
+        "s1227-sq-2",
+        "s1227-sq-3"
+       ]
       }
      ]
     }
