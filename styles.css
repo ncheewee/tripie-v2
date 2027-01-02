@@ -65,15 +65,18 @@ h2,h3,.dw,.bigplus,.tp{font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-
 @keyframes panlr{0%{object-position:0% 50%}45%{object-position:100% 50%}55%{object-position:100% 50%}100%{object-position:0% 50%}}
 .pics img.pan{object-position:50% 50%}
 .card.act .pics img.pan.on{transform:none;animation:panlr 12s ease-in-out infinite}
-.pics>.stack{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+.pics>.stack{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:50px 0 196px}
 .pics>.stack.on{opacity:1}
 .pics>.stack img{opacity:1;border-radius:0;box-shadow:none}
 .pics>.stack .wash{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(26px) brightness(.45) saturate(1.25);transform:scale(1.08)}
-.pics>.stack .fa,.pics>.stack .fb{position:absolute;inset:auto;width:84%;height:auto;max-height:40%;object-fit:cover;border-radius:14px;background:#111;box-shadow:0 0 0 3px #fff,0 18px 34px rgba(0,0,0,.55)}
-.pics>.stack .fa{top:8%;left:4%;z-index:2;transform:rotate(-3deg);transform-origin:68% 100%}
-.pics>.stack .fb{top:23%;left:10%;z-index:1;transform:rotate(2.6deg);transform-origin:32% 0%}
-@keyframes fanA{from{transform:rotate(-2deg) scale(1)}to{transform:rotate(-7deg) scale(1.08)}}
-@keyframes fanB{from{transform:rotate(1.4deg) scale(1)}to{transform:rotate(5.5deg) scale(1.06)}}
+.pics>.stack .fa,.pics>.stack .fb{position:relative;inset:auto;width:auto;height:auto;max-width:94%;max-height:46%;object-fit:contain;border-radius:14px;background:#111;box-shadow:0 0 0 3px #fff,0 16px 28px rgba(0,0,0,.5);flex:0 0 auto}
+.pics>.stack .fa{z-index:2;transform:rotate(-1.6deg);transform-origin:50% 100%}
+.pics>.stack .fb{z-index:1;margin-top:-2.4%;transform:rotate(1.3deg);transform-origin:50% 0}
+.pics>.stack.lands{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);align-content:stretch;justify-items:stretch;padding:48px 2.5% 208px}
+.pics>.stack.lands .fa,.pics>.stack.lands .fb{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center}
+.pics>.stack.lands .fb{margin-top:-12px;height:calc(100% + 12px)}
+@keyframes fanA{from{transform:rotate(-1.1deg) scale(1)}to{transform:rotate(-3.2deg) scale(1.035)}}
+@keyframes fanB{from{transform:rotate(.9deg) scale(1)}to{transform:rotate(2.8deg) scale(1.03)}}
 .card.act .pics>.stack.on .fa{animation:fanA 8s ease forwards}
 .card.act .pics>.stack.on .fb{animation:fanB 8s ease forwards}
 .scrim{position:absolute;left:0;right:0;pointer-events:none}.scrim.t{top:0;height:30%;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent)}
@@ -146,7 +149,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:none}input[ty
 .empty{color:var(--mut);font-size:13.5px;padding:8px 2px}
 .mlist{display:grid;gap:6px;margin:6px 0 14px}.mh2{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .mrow{display:flex;justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);border-radius:14px;padding:11px 12px;cursor:pointer;text-align:left;font-weight:700}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pics img.pan{object-position:center}.pics>.stack .fa{transform:rotate(-4deg)}.pics>.stack .fb{transform:rotate(3.5deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pics img.pan{object-position:center}.pics>.stack .fa{transform:rotate(-1.7deg)}.pics>.stack .fb{transform:rotate(1.4deg)}}
 
 /* photo picker */
 .pk>span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.pkst{font-style:normal;font-weight:700;font-size:11.5px;color:var(--mut);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

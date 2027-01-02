@@ -108,6 +108,7 @@ function slideHTML(p,j,multi,title){const attrs=multi?' data-cr="'+esc(p.credit|
  if(p.frames&&p.frames.length===2)return '<div class="stack'+(j?'':' on')+'"'+attrs+'><img class="wash" src="'+esc(p.frames[0])+'" alt="" aria-hidden="true"><img class="fa" src="'+esc(p.frames[0])+'" alt="'+esc(p.alt||title)+'" decoding="async"'+lazy+'><img class="fb" src="'+esc(p.frames[1])+'" alt="" decoding="async"'+lazy+'></div>';
  return '<img src="'+esc(p.src)+'" alt="'+esc(p.alt||title)+'" decoding="async"'+attrs+lazy+' class="'+[p.pan?'pan':'',j?'':'on'].filter(Boolean).join(' ')+'">'}
 const slidesOf=card=>$$('.pics > img, .pics > .stack',card);
+function fitStacks(){$$('#deck .stack').forEach(stack=>{const imgs=$$('.fa,.fb',stack);const apply=()=>{if(imgs.some(im=>!im.naturalWidth))return;stack.classList.toggle('lands',imgs.every(im=>im.naturalWidth>im.naturalHeight*1.2))};imgs.forEach(im=>{if(im.complete&&im.naturalWidth)apply();else im.addEventListener('load',apply,{once:true})});apply()})}
 function cardHTML(c,i,n){if(c.kind==='spent')return spentHTML(c,i,n);
  const ph=c.photos.length?c.photos:(c.kind==='did'||c.kind==='maybe')?[]:[PH[CITYPHOTO(day)]].filter(Boolean);
  const sub=c.kind==='added'?(c.row.notes||''):(c.it.subtitle||'');
@@ -129,7 +130,7 @@ function offsetFor(el){return el.offsetLeft-(deck.clientWidth-el.offsetWidth)/2}
 function renderDeck(keepKey){document.body.classList.toggle('happened',happened());CARDS=cardsFor(day);const n=CARDS.length;let h='';
  if(!n)h=slot(0,null,null)+freeHTML()+slot(1,null,null);
  else{h=slot(0,null,CARDS[0]);CARDS.forEach((c,i)=>{h+=cardHTML(c,i,n)+(c.kind==='spent'?'':slot(i+1,c,CARDS[i+1]||null))})}
- deck.innerHTML=h;let k=keepKey?CARDS.findIndex(c=>c.key===keepKey):0;if(k<0)k=Math.min(idx,Math.max(0,n-1));idx=k;
+ deck.innerHTML=h;fitStacks();let k=keepKey?CARDS.findIndex(c=>c.key===keepKey):0;if(k<0)k=Math.min(idx,Math.max(0,n-1));idx=k;
  const el=cardEls()[idx];if(el)deck.scrollLeft=offsetFor(el);updateActive();if(window.TripieExpenses)TripieExpenses.paint()}
 function go(i){const els=cardEls();i=Math.max(0,Math.min(els.length-1,i));if(els[i])deck.scrollTo({left:offsetFor(els[i]),behavior:'smooth'})}
 function updateActive(){const n=Math.max(CARDS.length,1),di=DAYS.indexOf(day);$('#counter').textContent=(idx+1)+' of '+n+' · '+fmtDay(day).long;
